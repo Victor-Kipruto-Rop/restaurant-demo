@@ -30,7 +30,7 @@ export default function TablePage(){
  const steps=['received','accepted','preparing','ready','served','completed'];
  const receiptUrl=order?.receipt_info?'/receipt/#id='+order.receipt_info.id+'&token='+order.receipt_info.access_token:'';
  const filtered=items.filter(d=>(category==='All'||d.category===category)&&String(d.name+' '+d.description).toLowerCase().includes(query.toLowerCase()));
- return <div className="d-shell"><header className="d-nav"><a href="/" className="d-brand"><Flame size={25}/> Ember &amp; Table</a><a href="/order/?tab=account" aria-label="Customer account" className="d-icon"><UserRound size={19}/></a></header><main className="d-main">
+ return <div className="d-shell"><header className="d-nav"><a href="/" className="d-brand"><Flame size={25}/> Ember &amp; Table</a><a href={qr?"/auth/?return="+encodeURIComponent("/table/?qr="+qr):"/auth/"} aria-label="Customer account" className="d-icon"><UserRound size={19}/></a></header><main className="d-main">
  <section className="d-hero"><div className="d-hero-copy"><span className="d-kicker"><MapPin size={15}/>{table?.branch_name||'Welcome to our restaurant'}</span><h1>{table?<>Welcome to<br/><em>{table.label}.</em></>:<>Good food.<br/><em>Good company.</em></>}</h1><p>{table?'Scan. Order. Enjoy. We’ll take care of the rest.':'Scan your table’s unique QR code to order.'}</p></div><div className="d-hero-photo"><img src="/images/interior.jpg" alt="Warm dining room" /></div></section>
  {!online&&<div className="d-alert">You are offline. Ordering and payment require internet access.</div>}{error&&<div className="d-alert error" role="alert">{error}</div>}{message&&<div className="d-alert" role="status">{message}</div>}
  {!table&&!error&&<p className="d-empty">Loading your table…</p>}

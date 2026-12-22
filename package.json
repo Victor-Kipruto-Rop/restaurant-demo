@@ -11,7 +11,7 @@
     "dev:platform": "npm run build:platform && wrangler dev --local",
     "db:local": "wrangler d1 migrations apply restaurant-platform-staging --local",
     "deploy:platform": "npm run build:platform && wrangler deploy",
-    "test:platform": "node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs",
+    "test:platform": "node tests/auth.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs",
     "deploy:staging": "node scripts/check-deploy.mjs && wrangler d1 migrations apply restaurant-platform-staging --remote && wrangler deploy"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import {ownerFixture,staffFixture,customerFixture} from './session-fixtures.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {build} from 'esbuild';
@@ -26,9 +27,9 @@ try{
  for(const sql of statements)await db.prepare(sql).run();
  console.log('Applied',statements.length,'migration statements');
  const catalog=(await api('catalog')).d;assert.equal(catalog.items.length,5);assert.equal(catalog.payments_enabled,false);
- const owner=(await api('admin/login',{username:'owner',password:'test-owner-password-12345'})).cookie;
- const customer=(await api('account/register',{username:'guest1',name:'Test Member',password:'test-account-password'},201)).cookie;
- const other=(await api('account/register',{username:'guest2',name:'Other Member',password:'test-account-password'},201)).cookie;
+ const owner=await ownerFixture(db,'test-only-32-character-signing-secret');
+ const customer=await customerFixture(db,'guest1');
+ const other=await customerFixture(db,'guest2');
  const profile=(await api('account/profile',undefined,200,customer)).d;assert.equal(profile.points,0);
  await api('account/profile',undefined,401);
  const payload={name:'Test Member',phone:'0700000000',branch_id:'eldoret',mode:'pickup',request_key:randomUUID(),access_token:randomUUID(),items:[{id:'steak',quantity:2,price:1}],promo:'WELCOME10'};
@@ -38,8 +39,8 @@ try{
  await api('orders/'+order.id,undefined,200,customer);
  await api('orders/'+order.id+'/payment',{phone:payload.phone,consent:true},503,customer);
  await api('admin/dashboard',undefined,401);
- await api('admin/staff',{username:'chef',name:'Test Chef',password:'test-chef-password',role:'waiter',branch_id:'eldoret',active:true},200,owner);
- const chef=(await api('admin/login',{username:'chef',password:'test-chef-password'})).cookie;
+ await api('admin/staff',{username:'chef',name:'Test Chef',email:'chef@example.test',password:'test-chef-password',role:'waiter',branch_id:'eldoret',active:true},200,owner);
+ const chef=await staffFixture(db,'chef');
  const kd=(await api('admin/dashboard',undefined,200,chef)).d;assert.equal(kd.actor.role,'waiter');assert.equal(kd.customers,undefined);assert.equal(kd.orders[0].phone,undefined);
  await api('admin/order-status',{id:order.id,status:'preparing'},403,chef);
  await api('admin/order-status',{id:order.id,status:'accepted'},200,chef);
@@ -60,7 +61,7 @@ try{
  const booking=(await api('reservations/'+res.id,undefined,200,customer)).d;assert.ok(booking.table_id);
  await api('reservations/'+res.id,undefined,404,other);
  await api('reservations/'+res.id,{action:'cancel'},200,customer);
- await api('admin/staff',{username:'chef',name:'Test Chef',role:'waiter',branch_id:'eldoret',active:false},200,owner);
+ await api('admin/staff',{username:'chef',name:'Test Chef',email:'chef@example.test',role:'waiter',branch_id:'eldoret',active:false},200,owner);
  await api('admin/dashboard',undefined,401,chef);
  const dashboard=(await api('admin/dashboard',undefined,200,owner)).d;assert.ok(dashboard.audit.length>=5);assert.ok(dashboard.series.length);
  console.log('PASS',count,'API checks: authentication, privacy, staff access, pricing, payment disabled, tracking, table allocation, loyalty debit/release, revocation and audit.');

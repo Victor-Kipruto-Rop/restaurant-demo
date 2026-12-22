@@ -1,3 +1,4 @@
+import {ownerFixture,staffFixture} from './session-fixtures.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {build} from 'esbuild';
@@ -28,13 +29,13 @@ const origin='https://test.example';let checks=0;
 async function api(path,body,expected=200,cookie='',token=''){const r=await mf.dispatchFetch(origin+'/api/'+path,{method:body===undefined?'GET':'POST',headers:{origin,'content-type':'application/json',...(cookie?{cookie}:{}),...(token?{'x-order-token':token}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});const d=await r.json();assert.equal(r.status,expected,path+' '+JSON.stringify(d));checks++;return {d,cookie:r.headers.get('set-cookie')?.split(';')[0]||''}}
 try{
  const db=await mf.getD1Database('DB');for(const sql of statements)await db.prepare(sql).run();
- const owner=(await api('admin/login',{username:'owner',password:'test-owner-password-12345'})).cookie;
- await api('admin/staff',{username:'waiter1',name:'Test Waiter',password:'waiter-password-1234',role:'waiter',branch_id:'eldoret'},200,owner);
- await api('admin/staff',{username:'waiter2',name:'Other Waiter',password:'waiter-password-1234',role:'waiter',branch_id:'kapsabet'},200,owner);
- await api('admin/staff',{username:'supervisor',name:'Supervisor',password:'supervisor-password-1234',role:'supervisor',branch_id:'eldoret'},200,owner);
- const waiter=(await api('admin/login',{username:'waiter1',password:'waiter-password-1234'})).cookie;
- const other=(await api('admin/login',{username:'waiter2',password:'waiter-password-1234'})).cookie;
- const supervisor=(await api('admin/login',{username:'supervisor',password:'supervisor-password-1234'})).cookie;
+ const owner=await ownerFixture(db,'test-only-32-character-signing-secret');
+ await api('admin/staff',{username:'waiter1',email:'waiter1@example.test',name:'Test Waiter',password:'waiter-password-1234',role:'waiter',branch_id:'eldoret'},200,owner);
+ await api('admin/staff',{username:'waiter2',email:'waiter2@example.test',name:'Other Waiter',password:'waiter-password-1234',role:'waiter',branch_id:'kapsabet'},200,owner);
+ await api('admin/staff',{username:'supervisor',email:'supervisor@example.test',name:'Supervisor',password:'supervisor-password-1234',role:'supervisor',branch_id:'eldoret'},200,owner);
+ const waiter=await staffFixture(db,'waiter1');
+ const other=await staffFixture(db,'waiter2');
+ const supervisor=await staffFixture(db,'supervisor');
  const dashboard=(await api('admin/dashboard',undefined,200,owner)).d;const t=dashboard.tables.find(t=>t.id==='eldoret-t1');assert.equal(t.qr_token.length,48);
  const publicMenu=(await api('catalog')).d;assert.equal(publicMenu.tables[0].qr_token,undefined);assert.deepEqual(publicMenu.receipt_channels,['screen','email','sms','whatsapp']);
  const scan=(await api('table/'+t.qr_token)).d;assert.equal(scan.label,t.label);
