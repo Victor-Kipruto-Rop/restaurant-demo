@@ -11,6 +11,8 @@ export function createStagingConfig(e=process.env){
  if(!/^[a-f0-9]{40}$/i.test(release))throw Error('RELEASE_SHA must be the exact 40-character commit SHA');
  const c=JSON.parse(fs.readFileSync(new URL('../wrangler.development.jsonc',import.meta.url),'utf8'));
  c.name='restaurant-platform-staging';c.workers_dev=true;c.preview_urls=false;
+ // Mirror the isolated staging dashboard's verified Issues setting; preserve enabled logs and sampling.
+ c.observability={...c.observability,issues:{enabled:false}};
  c.d1_databases=[{binding:'DB',database_name:'restaurant-platform-staging',database_id:id,migrations_dir:'migrations'}];
  c.r2_buckets=[{binding:'MEDIA',bucket_name:'restaurant-platform-staging-media'}];
  c.vars={...c.vars,APP_ENV:'staging',RELEASE_SHA:release,PUBLIC_ORIGIN:origin,PAYMENTS_ENABLED:'false',CARD_PAYMENTS_ENABLED:'false',RECEIPT_DELIVERY_ENABLED:'false',PAYHERO_CHANNEL_ID:''};
