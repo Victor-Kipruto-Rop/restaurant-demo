@@ -9,6 +9,7 @@ assert.equal(nativeEnvironment(native,native.WORKERS_CI_COMMIT_SHA).STAGING_D1_I
 for(const bad of [{WORKERS_CI:'0'},{WORKERS_CI_BRANCH:'main'},{WORKERS_CI_COMMIT_SHA:'b'.repeat(40)},{STAGING_D1_ID:'unverified'},{WORKERS_CI_BUILD_UUID:''}])assert.throws(()=>nativeEnvironment({...native,...bad},native.WORKERS_CI_COMMIT_SHA));
 const valid={STAGING_D1_ID:'e1234567-89ab-4cde-8123-456789abcdef',STAGING_ORIGIN:'https://restaurant-platform-staging.example.workers.dev',RELEASE_SHA:'a'.repeat(40)};
 const c=createStagingConfig(valid);
+assert.equal(c.observability.enabled,true);assert.equal(c.observability.head_sampling_rate,1);assert.deepEqual(c.observability.logs,{enabled:true,invocation_logs:false});assert.deepEqual(c.observability.issues,{enabled:false});
 assert.equal(c.name,'restaurant-platform-staging');assert.equal(c.vars.PAYMENTS_ENABLED,'false');assert.equal(c.vars.CARD_PAYMENTS_ENABLED,'false');assert.equal(c.vars.RECEIPT_DELIVERY_ENABLED,'false');assert.equal(c.r2_buckets[0].bucket_name,'restaurant-platform-staging-media');
 for(const bad of [{STAGING_D1_ID:'00000000-0000-0000-0000-000000000000'},{STAGING_ORIGIN:'https://restaurant-demo.example.workers.dev'},{STAGING_ORIGIN:'http://restaurant-platform-staging.example.workers.dev'},{RELEASE_SHA:'main'}])assert.throws(()=>createStagingConfig({...valid,...bad}));
 assert.equal(validateScopedStaging({...verifiedStaging,RELEASE_SHA:valid.RELEASE_SHA}).d1_databases[0].database_id,verifiedStaging.STAGING_D1_ID);
