@@ -1,82 +1,50 @@
-# Ember & Table — Restaurant Website Demo
+# Ember & Table — Digital restaurant operations
+A premium fictional restaurant platform for Kenya. All customer, table and venue data seeded in D1 is sample data.
 
-A reusable restaurant website concept for potential clients in Kenya. Ember & Table is a fictional brand; its menu, prices, location description, and hours are sample content.
+## Working flow
+1. A manager sets up branches, dining tables and menu items. Each table receives its own random QR token. The manager/supervisor downloads or prints its QR code from **Tables & QR**. Public catalog requests never reveal the tokens.
+2. The customer scans the physical QR and opens /table/?qr=... . The verified branch/table is locked. The customer enters party size, optionally names the guests, selects items, quantities and notes, and sends the order.
+3. The branch's waiter queue refreshes every 15 seconds. A waiter accepts an unassigned order or the supervisor assigns a waiter. A ticket includes the table, guests, items, quantities and notes. Waiters advance the order through accepted, preparing, ready and served. Supervisors oversee their assigned branch. Managers operate across branches, including staff, menu, payments, reporting and reviews. The configured owner login is the initial manager bootstrap.
+4. The customer's order updates every five seconds. Dine-in payment is locked until served. The customer selects a tip and chooses M-Pesa STK Push, hosted card checkout or cash collection. Cash is only marked paid after staff confirm the actual exact amount collected. The server verifies online provider transaction status before marking paid. A successful payment closes the dine-in order and generates a private itemized digital receipt.
+5. The customer can view or print their receipt, opt into delivery to SMS, WhatsApp or email, and leave separate food and service ratings with feedback. Customer accounts provide cross-device order history and loyalty redemption on the main /order/ portal. Staff actions are audited and access is branch- and role-scoped.
 
-## Run locally
-
-Requires Node.js 20.9+ (use the current supported LTS).
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000.
-
-```bash
-npm run typecheck
-npm run build
-npm start
-```
-
-## Features
-
-- Responsive landing page, menu category filters, order drawer with quantity controls and KES totals.
-- Booking request form with required fields, time and date validation.
-- WhatsApp order and reservation deep links when a real business number is configured.
-- In demo mode, requests are prepared/copied without sending anything or claiming a reservation was confirmed.
-- Restaurant story, sample gallery photography and a map link to Eldoret (not a real restaurant pin).
-
-## Customize
-
-Edit `app/data.ts` to change restaurant branding, dishes, pricing and photographs. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_RESTAURANT_WHATSAPP` to the real restaurant's public international phone number, without + or spaces. Replace the generic location, hours and all sample information before client launch. Rebuild after changing environment variables.
-
-The original landing page remains a sample marketing website. The new operational platform is at /order and /admin and requires the Worker and D1 database described below.
-
-## Photography
-
-Sample images from Unsplash (free photo pages or image search); replace with restaurant-owned food and interior photos for commercial deployment.
-
-- [Grilled meat](https://unsplash.com/photos/grilled-meat-on-black-plate-8609vQD3OCA)
-- [Restaurant interior search](https://unsplash.com/s/photos/restaurant-ambience)
-- [Salad](https://unsplash.com/photos/InxkF7cm9cU)
-- [Cappuccino](https://unsplash.com/photos/a-cappuccino-on-a-saucer-on-a-wooden-table-ZipA5UCv9as)
-- [Chocolate cake](https://unsplash.com/photos/a-slice-of-chocolate-cake-with-whipped-cream-and-cherry-6iNHI8joSH0)
-- [Burger and fries](https://unsplash.com/photos/burger-with-lettuce-and-fries-PxJ9zkM2wdA)
-
-## Restaurant platform (staging)
-
-The upgraded site serves its static Next.js export and same-origin API from one Cloudflare Worker. The D1 database is seeded with fictional branches and food items. Staff sign in at /admin; customers use /order.
-
-### Local testing
-
+## Run & verify
+Node 24. Python 3 is used by the isolated Worker tests to split SQL statements safely.
 ```sh
 npm ci
 npm run typecheck
+npm run test:platform
 npm run build:platform
 npm run db:local
 cp .dev.vars.example .dev.vars
-# Set a strong test ADMIN_PASSWORD and SESSION_SECRET (32+ chars).
+# Configure strong LOCAL test ADMIN_PASSWORD and SESSION_SECRET, at least 32 characters.
 npx wrangler dev --local
-# In a separate terminal, using your local test password:
-TEST_ADMIN_PASSWORD=your-local-test-password node tests/smoke.mjs
 ```
+The integration tests run real Worker handlers against isolated Miniflare D1 databases with simulated provider responses. They never send actual payments or messages.
 
-Do not use real customer information in the staging database.
+## Cloudflare staging deployment
+1. Create a **separate** D1 named restaurant-platform-staging and replace the all-zero placeholder database_id in wrangler.jsonc with its actual identifier. Do not use the existing production Worker database.
+2. In Cloudflare Workers & Pages, create a separate Worker connected to the GitHub feature branch. Name it restaurant-platform-staging.
+3. Set build command `npm run build:platform` and deploy command `npm run deploy:staging`. The deploy command validates the database configuration, applies migrations, then deploys the static frontend and API Worker. Set Node version 24.
+4. Set encrypted secrets ADMIN_PASSWORD (at least 16 characters, unique) and SESSION_SECRET (at least 32 characters). Sign in at /admin/ as username owner and create manager, supervisor and waiter accounts using Staff & roles. Supervisors and waiters must have a branch assigned. Never commit secrets.
+5. Verify /api/health, /admin/, /order/, and QR menu access. Keep payments and delivery disabled until staging has been verified. Set PUBLIC_ORIGIN to the actual HTTPS Worker origin and NEXT_PUBLIC_SITE_ORIGIN at build time to the same value. The fictional demo is noindex; enable SEO indexing only for an actual commissioned restaurant.
+6. The current existing live restaurant-demo Worker remains untouched.
 
-### Cloudflare deployment
+## Payment integrations
+- **PayHero M-Pesa**: configure secret PAYHERO_TOKEN as the Basic token without the Basic prefix; add PAYHERO_CHANNEL_ID and PUBLIC_ORIGIN variables; set PAYMENTS_ENABLED=true only after authorized merchant testing. STK prompts are initiated only for explicit customer consent. A provider callback triggers an authoritative transaction-status verification. Duplicate attempts are blocked; ambiguous requests stay in review.
+- **Card**: Paystack hosted card checkout, Kenya shillings. Set PAYSTACK_SECRET as a secret, PUBLIC_ORIGIN, CARD_PAYMENTS_ENABLED=true, and configure Paystack's webhook to PUBLIC_ORIGIN/api/paystack/webhook. Card details are entered on Paystack, not stored or collected here. Test merchant configuration before live launch.
+- **Cash**: no external provider. Staff must confirm the exact full amount received. An auditable cash receipt is generated just like electronic payments.
+- Scheduled reconciliation checks queued online payments every five minutes. A failed attempt may be retried only after the provider confirms failure. Uncertain payment attempts need staff review. Refunds must still be performed in the merchant dashboard and reconciled by the operator; this platform does not originate refunds.
 
-1. Create a **separate** D1 database named restaurant-platform-staging. Replace the all-zero placeholder database_id in wrangler.jsonc with the actual D1 identifier.
-2. Apply the migration: `npx wrangler d1 migrations apply restaurant-platform-staging --remote`.
-3. Configure encrypted Worker secrets using Cloudflare dashboard or `npx wrangler secret put ADMIN_PASSWORD` and `npx wrangler secret put SESSION_SECRET`. Use a strong unique password and randomly generated 32+ character signing secret. Never commit credentials.
-4. Create a separate Worker from this branch with build command `npm run build:platform` and deploy command `npx wrangler deploy`. Do not replace the existing restaurant-demo Worker until tested.
-5. Verify /order, /admin and /api/health. Confirm menu editing, test customer orders, status transitions, reservations and QR codes.
-6. Keep payments disabled while testing the rest of the platform.
+## Receipt delivery integrations
+Enable RECEIPT_DELIVERY_ENABLED only when the actual merchant providers and recipient consent are configured. The receipt remains viewable/printable even if a delivery provider is unavailable.
+- Email: RESEND_API_KEY secret and verified RECEIPT_FROM_EMAIL sender.
+- SMS: AT_API_KEY secret, AT_USERNAME, optional approved AT_SENDER, AT_SANDBOX=true for sandbox testing.
+- WhatsApp: WA_ACCESS_TOKEN secret, WA_PHONE_ID, WA_GRAPH_VERSION (supported Meta API version), WA_TEMPLATE and WA_TEMPLATE_LANGUAGE. Approve a utility receipt template with three body text variables: receipt number, amount, private receipt URL. The receiver explicitly opts in at checkout.
+The outbox sends a private link after verified payment, records provider acceptance, and marks ambiguous deliveries for staff review instead of repeatedly sending messages. Provider acceptance is not a guarantee of handset delivery. Real provider credentials and approved merchant accounts/templates are not included.
 
-### PayHero M-Pesa STK Push
+## Production readiness
+The app includes functional customer accounts (username/password), branch-scoped staff, secure order tokens, data-backed dashboards, QR/table operations, rewards, promos, review moderation and reservation table allocation. External merchant integrations require real credentials and an authorized live staging test. The printable receipt is a payment receipt, not a KRA eTIMS tax invoice. Before handling actual customers, supply real business information, privacy and retention policy, account recovery, operational support, and any required tax-invoicing integration. Sample images are for the demonstration; replace them with owned photos.
 
-In your authorized PayHero merchant account, obtain the Basic authorization token and M-Pesa payment channel ID. Set PAYHERO_TOKEN as an encrypted Worker secret (token only, without the Basic prefix). Configure PAYHERO_CHANNEL_ID and PUBLIC_ORIGIN (exact HTTPS Worker origin) as variables. Leave PAYMENTS_ENABLED=false until the merchant and test phone owner authorize an end-to-end transaction. Then set it true on staging for the authorized test only.
-
-The server computes totals, requires customer consent, limits duplicate requests, stores the provider reference and verifies the transaction-status endpoint before recording a successful payment. A private random callback URL triggers verification without trusting callback payloads. Uncertain payments are held for manual review rather than automatically resubmitting. The current flow deliberately allows only one STK attempt per order. No live payment is required for the local smoke test.
-
-Before production, verify actual PayHero request and response fields/credentials with a merchant-authorized low-value test, add secure multi-user staff identity, refund and failed-payment recovery workflows, monitoring, automated notifications, business-specific privacy/retention policy, verified restaurant settings and photos. Loyalty points accrue on verified completed orders; redemption and customer login are not implemented. Kiswahili support currently covers navigation and selected labels, not the whole interface. The PWA provides a basic offline fallback, not offline order submission. Reservations use capacity per time slot rather than floor-plan occupancy or table turnover. 
+## Sample photography
+Original sample photos from Unsplash: steak, restaurant interior, salad, cappuccino, chocolate cake and burger. 

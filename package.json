@@ -10,7 +10,9 @@
     "build:platform": "CF_PAGES=1 next build",
     "dev:platform": "npm run build:platform && wrangler dev --local",
     "db:local": "wrangler d1 migrations apply restaurant-platform-staging --local",
-    "deploy:platform": "npm run build:platform && wrangler deploy"
+    "deploy:platform": "npm run build:platform && wrangler deploy",
+    "test:platform": "node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs",
+    "deploy:staging": "node scripts/check-deploy.mjs && wrangler d1 migrations apply restaurant-platform-staging --remote && wrangler deploy"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -28,6 +30,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261217.1"
   }
 }

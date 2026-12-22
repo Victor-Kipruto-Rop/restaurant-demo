@@ -1,0 +1,11 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {Flame,CheckCircle,Printer,ArrowLeft} from 'lucide-react';
+import {request,kes} from '../api-client';
+import '../table/table.css';
+type R=Record<string,any>;
+export default function ReceiptPage(){
+ const [data,setData]=useState<R|null>(null),[error,setError]=useState('');
+ useEffect(()=>{const p=new URLSearchParams(location.hash.slice(1)),id=p.get('id'),token=p.get('token');if(!id||!token){setError('Open the private receipt link from your order or message.');return}request('receipts/'+encodeURIComponent(id),undefined,token).then(setData).catch(e=>setError(e.message))},[]);
+ return <main style={{padding:'35px 5%',maxWidth:640,margin:'auto'}}><div className="d-card" style={{display:'grid',gap:18}}><div className="d-brand"><Flame size={26}/>{data?.brand||'Ember & Table'}</div>{error?<div className="d-alert error">{error}</div>:!data?<p>Loading your receipt…</p>:<><div className="d-success"><CheckCircle size={27}/><div><b>Payment confirmed</b><p>{data.number}</p></div></div><h2>Digital receipt</h2><p>{data.created_at} · {data.method.toUpperCase()}{data.table_label?' · '+data.table_label:''}</p>{data.items.map((i:R,k:number)=><div className="d-line" key={k}><span>{i.quantity}×</span><div><b>{i.name}</b></div><b>{kes(i.quantity*i.price)}</b></div>)}<div className="d-total"><span>Subtotal</span><b>{kes(data.subtotal)}</b></div><div className="d-total"><span>Discount</span><b>{kes(data.discount)}</b></div>{data.delivery_fee>0&&<div className="d-total"><span>Delivery</span><b>{kes(data.delivery_fee)}</b></div>}<div className="d-total"><span>Tip</span><b>{kes(data.tip)}</b></div><div className="d-total"><span>Total paid</span><strong>{kes(data.amount)}</strong></div><p className="d-caption">Thank you for dining with us. This is a transaction receipt, not a tax invoice.</p><button className="d-button receipt-print" onClick={()=>window.print()}><Printer size={18}/> Print or save PDF</button></>}<a className="d-secondary receipt-print" href="/"><ArrowLeft size={18}/> Restaurant home</a></div><style>{'@media print{.receipt-print{display:none!important}.d-card{box-shadow:none;border:0}body{background:white}}'}</style></main>
+}
