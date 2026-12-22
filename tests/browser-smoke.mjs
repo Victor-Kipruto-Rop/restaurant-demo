@@ -9,8 +9,8 @@ try{
   const p=await c.newPage();
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(origin+'/',{waitUntil:'networkidle'});await p.getByRole('heading',{name:/Gather/}).waitFor();await p.getByText('Flame-grilled steak',{exact:true}).waitFor();
-  await p.goto(origin+'/auth/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Sign in',exact:true}).first().waitFor();
-  await p.getByRole('button',{name:'Create account',exact:true}).first().click();await p.getByRole('heading',{name:'Join the Ember Club',exact:true}).waitFor();
+  await p.goto(origin+'/auth/',{waitUntil:'networkidle'});await p.getByRole('tab',{name:'Sign in',exact:true}).first().waitFor();
+  await p.getByRole('tab',{name:'Create account',exact:true}).first().click();await p.getByRole('heading',{name:'Join the Ember Club',exact:true}).waitFor();
   await p.goto(origin+'/order/',{waitUntil:'networkidle'});await p.getByText('Flame-grilled steak',{exact:true}).first().waitFor();
   await p.goto(origin+'/admin/',{waitUntil:'networkidle'});await p.getByText('Restaurant workspace',{exact:true}).first().waitFor();
   assert.equal(errors.length,0,'Browser page errors: '+errors.join('; '));await c.close();
