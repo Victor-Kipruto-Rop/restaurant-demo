@@ -47,10 +47,11 @@ Last updated: 22 December 2026.
 - [x] Applied all eight repository migrations directly in authorized staging D1 Studio, transaction batches 25/25, 20/20, 52/52, 2/2; each includes Wrangler-compatible migration ledger writes. Pre-migration Time Travel bookmark captured. Live read-only checks: eight exact migration names, 48 items, eight categories, two branches, 13 dining tables with 13 QR tokens, 10 triggers, zero foreign-key violations. No real customer data or payment activity.
 - [x] User authorized only narrowly scoped deployment credentials. Deployment script pins verified account, Worker, D1 ID and origin, deploys existing Worker only, with independent D1 migration administration. CI uses separate deployment and backup secret names.
 - [ ] Store scoped Individual Workers Editor token in GitHub staging environment, configure runtime secrets and deploy. Cloud browser still showed GitHub sign-in after user reported signing in; no broad token generated.
-- [ ] Verify actual CI run (GitHub run 51122339380: verify failed, logs unavailable 404 and no steps returned), monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
+- [ ] Verify actual CI run (GitHub runs 51122339380 and 51126024724: verify failed, logs unavailable 404 BlobNotFound and no steps returned; deploy job skipped), monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
 - [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging.
 - [ ] Verify deployed staging release SHA, desktop/mobile browser and live HTTP smoke; local Wrangler dev server blocked by environment uv_interface_addresses error and Chromium binary not installed.
-- [ ] Verify existing public demo unchanged via live evidence.
+- [x] Existing public demo opened successfully at its original URL; original five-item catalog and reservation form visible, no changes made to its Worker. This is availability/visible baseline evidence, not a binary comparison of public deployment versions.
+- [x] Re-ran local typecheck, 55 auth, 35 runtime, 68 dining, simulated PayHero, infrastructure and local SQLite recovery, production static build, seven static asset route checks and local migration status (no migrations remaining): all passed on updated scoped deployment code.
 - [ ] Record complete remote evidence and gate sign-off.
 
 **Decision:** Phase 01 remains BLOCKED on secure scoped credential storage, runtime secrets/deployment, CI failure diagnosis and remote recovery/monitoring/live verification. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
