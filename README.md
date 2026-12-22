@@ -21,6 +21,10 @@ These **illustrative screen previews** use the application's cream-and-green vis
 ### Payment, receipt and feedback
 ![Illustrative preview of checkout and digital receipt](docs/screens/payment-receipt.jpg)
 
+## Expanded digital menu
+
+48 menu items across breakfast, starters, Kenyan favourites, mains, fresh & light, sides, desserts and drinks. The catalog is shared by QR dine-in and takeaway/delivery ordering, with searchable categories, dietary information, KES prices and manager-controlled availability. Existing dishes retain their original photographs; new dishes have a category treatment until dish-specific photos are supplied. Migration 0008 inserts sample items without overwriting existing managed records.
+
 ## Working flow
 1. A manager sets up branches, dining tables and menu items. Each table receives its own random QR token. The manager/supervisor downloads or prints its QR code from **Tables & QR**. Public catalog requests never reveal the tokens.
 2. The customer scans the physical QR and opens /table/?qr=... . The verified branch/table is locked. The customer enters party size, optionally names the guests, selects items, quantities and notes, and sends the order.

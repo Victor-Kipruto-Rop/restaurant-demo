@@ -16,7 +16,7 @@ function integer(x:unknown,min:number,max:number){const n=Number(x);if(!Number.i
 function phone(x:unknown){let n=text(x,30).replace(/[ +()-]/g,'');if(/^254[17]\d{8}$/.test(n))n='0'+n.slice(3);if(!/^0[17]\d{8}$/.test(n))fail(400,'Enter a valid Kenyan mobile number');return n}
 function oneOf(x:unknown,arr:string[]){const v=text(x);if(!arr.includes(v))fail(400,'Invalid selection');return v}
 function slug(x:unknown){const s=required(x,80);if(!/^[a-z0-9-]+$/.test(s))fail(400,'Use lowercase letters, numbers and hyphens');return s}
-function safePhoto(x:unknown){const s=required(x,150);if(!/^\/images\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/.test(s))fail(400,'Select a local image path');return s}
+function safePhoto(x:unknown){const s=text(x,150);if(!s)return '';if(!/^\/images\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/.test(s))fail(400,'Select a local image path');return s}
 function safeURL(x:unknown){const s=text(x,300);if(!s)return '';let u:URL;try{u=new URL(s)}catch{fail(400,'Invalid URL')}if(u!.protocol!=='https:')fail(400,'Use an HTTPS URL');return s}
 async function digest(s:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(s))),b=>b.toString(16).padStart(2,'0')).join('')}
 async function equal(a:string,b:string){return (await digest(a))===(await digest(b))}

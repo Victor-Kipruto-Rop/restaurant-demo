@@ -26,7 +26,7 @@ try{
  const db=await mf.getD1Database('DB');
  for(const sql of statements)await db.prepare(sql).run();
  console.log('Applied',statements.length,'migration statements');
- const catalog=(await api('catalog')).d;assert.equal(catalog.items.length,5);assert.equal(catalog.payments_enabled,false);
+ const catalog=(await api('catalog')).d;assert.equal(catalog.items.length,48);assert.equal(new Set(catalog.items.map(i=>i.category)).size,8);assert.equal(catalog.items.find(i=>i.id==="nyamachoma").price,1350);assert.equal(catalog.payments_enabled,false);
  const owner=await ownerFixture(db,'test-only-32-character-signing-secret');
  const customer=await customerFixture(db,'guest1');
  const other=await customerFixture(db,'guest2');
@@ -63,6 +63,14 @@ try{
  await api('reservations/'+res.id,{action:'cancel'},200,customer);
  await api('admin/staff',{username:'chef',name:'Test Chef',email:'chef@example.test',role:'waiter',branch_id:'eldoret',active:false},200,owner);
  await api('admin/dashboard',undefined,401,chef);
+ // New items are genuinely orderable at server-owned prices and editable by managers.
+ const expanded={...payload,promo:'',request_key:randomUUID(),access_token:randomUUID(),items:[{id:'nyamachoma',quantity:2,price:1},{id:'mango-juice',quantity:3,price:1}]};
+ const newOrder=(await api('orders',expanded,201,customer)).d;assert.equal(newOrder.total,3750);
+ const dish=catalog.items.find(i=>i.id==='nyamachoma');
+ await api('admin/items',{...dish,available:false,image:''},200,owner);
+ assert.ok(!(await api('catalog')).d.items.some(i=>i.id==='nyamachoma'));
+ await api('orders',{...expanded,request_key:randomUUID()},409,customer);
+ await api('admin/items',{...dish,available:true,image:''},200,owner);
  const dashboard=(await api('admin/dashboard',undefined,200,owner)).d;assert.ok(dashboard.audit.length>=5);assert.ok(dashboard.series.length);
  console.log('PASS',count,'API checks: authentication, privacy, staff access, pricing, payment disabled, tracking, table allocation, loyalty debit/release, revocation and audit.');
 }finally{await mf.dispose()}
