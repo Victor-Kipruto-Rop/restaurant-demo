@@ -1,11 +1,7 @@
 name: Phase 01 infrastructure
 on:
-  push:
-    branches: [feature/restaurant-platform]
-  pull_request:
+  # Retained as an opt-in verification fallback, not the active delivery pipeline.
   workflow_dispatch:
-  schedule:
-    - cron: '23 2 * * *'
 permissions:
   contents: read
 concurrency:
@@ -36,7 +32,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/restaurant-worker.log 2>&1 &
+          npx wrangler dev --config wrangler.development.jsonc --local --ip 127.0.0.1 --port 8787 > /tmp/restaurant-worker.log 2>&1 &
           WORKER=$!
           trap 'kill "$WORKER" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
@@ -47,7 +43,7 @@ jobs:
           node tests/browser-smoke.mjs
   deploy-staging:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/restaurant-platform' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/restaurant-platform' && vars.STAGING_LEGACY_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: staging
@@ -74,7 +70,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-smoke.mjs
   monitor-staging:
-    if: github.event_name == 'schedule' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'schedule' && vars.STAGING_LEGACY_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
@@ -89,7 +85,7 @@ jobs:
           node-version: '24'
       - run: npm run test:smoke
   backup-staging:
-    if: github.event_name == 'schedule' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'schedule' && vars.STAGING_LEGACY_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging

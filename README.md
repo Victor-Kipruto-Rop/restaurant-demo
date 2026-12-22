@@ -46,7 +46,7 @@ npm run build:platform
 npm run db:local
 cp .dev.vars.example .dev.vars
 # Configure strong LOCAL test ADMIN_PASSWORD and SESSION_SECRET, at least 32 characters.
-npx wrangler dev --local
+npx wrangler dev --config wrangler.development.jsonc --local
 ```
 The integration tests run real Worker handlers against isolated Miniflare D1 databases with simulated provider responses. They never send actual payments or messages.
 

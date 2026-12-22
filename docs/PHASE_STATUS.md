@@ -1,12 +1,12 @@
 # Implementation phase tracker
 
-Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.0.
+Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.1.
 Current active phase: **01 — Cloudflare infrastructure and delivery pipeline**.
 Last updated: 22 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped Worker credential and runtime secrets configured; GitHub Actions billing lock prevents CI and deployment; remaining live gates unverified. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped Worker credential and runtime secrets configured; GitHub Actions billing lock; native Cloudflare Builds repository connected with builds disabled pending narrow credential; remaining live gates unverified. |
 | 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
@@ -58,7 +58,17 @@ Last updated: 22 December 2026.
 - [x] Re-ran local typecheck, 55 auth, 35 runtime, 68 dining, simulated PayHero, infrastructure and local SQLite recovery, production static build, seven static asset route checks and local migration status (no migrations remaining): all passed on updated scoped deployment code.
 - [ ] Record complete remote evidence and gate sign-off.
 
-**Decision:** Phase 01 remains BLOCKED by the confirmed GitHub Actions billing lock and pending application deployment, encrypted remote backup/restore, monitoring/alerts, rollback and live verification. Scoped Worker credential storage, runtime secret configuration and isolated Time Travel restore are verified. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
+## Native Cloudflare Builds migration — revision 1.1
+
+- [x] Owner approved Cloudflare-native CI/CD and zero paid services, retaining original phase gates and least privilege.
+- [x] Connected existing isolated staging Worker to Victor-Kipruto-Rop/restaurant-demo and selected feature/restaurant-platform; dashboard confirms Disable builds enabled. No deployment triggered by connection.
+- [x] Inspected token selection: default original-demo user token has 27 permission groups across account/zone/user contexts. Native create token dialog only offers a name; account/zone/user policy UI does not verify single-Worker scope. Discarded unsaved enable/token changes; no broad token created or reused and no existing token changed.
+- [x] Implemented native build verification and same-build release gating; explicit development config, fail-closed root staging name marker, manual-only GitHub fallback, tighter backup resource validation.
+- [x] Local revision 1.1 checks passed: typecheck, 55 auth, 35 runtime, 68 dining, simulated PayHero, native context negative checks, D1/R2 readiness, migration/recovery, static export and seven HTML routes plus image asset. No actual native build/browser or remote execution.
+- [ ] Native CI and deploy: unavailable until a verified single-Worker deployment credential can be selected by native Builds or a permitted equivalent executor is configured. Existing account-owned scoped token remains in GitHub environment; native Builds officially supports user tokens only. No paid service selected.
+- [ ] Active backup scheduling, encrypted export/restore, monitoring alerts, rollback and live browser/HTTP verification.
+
+**Decision:** Phase 01 remains BLOCKED by native Builds credential compatibility (and historical GitHub Actions billing lock), pending application deployment, encrypted remote backup/restore, monitoring/alerts, rollback and live verification. Scoped Worker credential storage, runtime secret configuration and isolated Time Travel restore are verified. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)
 

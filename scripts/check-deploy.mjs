@@ -9,7 +9,7 @@ export function createStagingConfig(e=process.env){
  if(!/^https:\/\/restaurant-platform-staging\.[a-z0-9-]+\.workers\.dev$/.test(origin))throw Error('STAGING_ORIGIN must be the exact isolated restaurant-platform-staging workers.dev HTTPS origin');
  const release=e.RELEASE_SHA||(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return ''}})();
  if(!/^[a-f0-9]{40}$/i.test(release))throw Error('RELEASE_SHA must be the exact 40-character commit SHA');
- const c=JSON.parse(fs.readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ const c=JSON.parse(fs.readFileSync(new URL('../wrangler.development.jsonc',import.meta.url),'utf8'));
  c.name='restaurant-platform-staging';c.workers_dev=true;c.preview_urls=false;
  c.d1_databases=[{binding:'DB',database_name:'restaurant-platform-staging',database_id:id,migrations_dir:'migrations'}];
  c.r2_buckets=[{binding:'MEDIA',bucket_name:'restaurant-platform-staging-media'}];

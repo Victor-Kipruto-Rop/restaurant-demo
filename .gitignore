@@ -13,3 +13,5 @@ next-env.d.ts
 .phase01-backups/
 playwright-report/
 test-results/
+
+.phase01-build-verification.json

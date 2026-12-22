@@ -8,13 +8,15 @@ Existing feature branch has Next static export, API Worker, eight D1 migrations 
 
 | Environment | Worker | D1 | R2 media | Deployment |
 |---|---|---|---|---|
-| Development | restaurant-platform-development (local only) | restaurant-platform-development (local) | restaurant-platform-development-media (local) | wrangler dev --local |
+| Development | restaurant-platform-development (local only) | restaurant-platform-development (local) | restaurant-platform-development-media (local) | wrangler dev --config wrangler.development.jsonc --local |
 | Staging | restaurant-platform-staging | restaurant-platform-staging | restaurant-platform-staging-media (private) | guarded script |
 | Production | restaurant-platform-production | restaurant-platform-production | restaurant-platform-production-media (private) | template only; Phase 16 approval required |
 
 Never deploy the zero local ID or the production template. Never connect the staging job to the existing restaurant-demo Worker. Make a separate private restaurant-platform-staging-backups bucket for encrypted exports; disable public URLs/access on both R2 buckets and confirm a suitable retention policy. Use only fictional data for staging. If R2 activation requires a payment method or paid plan, stop for account owner approval.
 
 ## Staging resource setup (authorized account)
+
+Historical GitHub Actions configuration below; revision 1.1 native delivery instructions at the end supersede the CI/schedule configuration in steps 2, 5 and 6.
 1. Cloudflare dashboard: create D1 `restaurant-platform-staging` and capture database ID. Create private R2 media and backup buckets named above (keep public access disabled). Confirm ownership and separate resource IDs.
 2. Create new Worker `restaurant-platform-staging`, not the existing restaurant-demo. Confirm the actual workers.dev hostname and set build root to repo root, feature/restaurant-platform branch, Node 24. Build command `npm run build:platform`, deploy command `npm run deploy:staging`. Use GitHub Actions with a scoped account-owned token (Cloudflare native Builds currently accepts user tokens only). Never enable the broad default Builds token. Retain the public demo unchanged.
 3. Configure build variables `STAGING_D1_ID`, `STAGING_ORIGIN` (exact https://restaurant-platform-staging.<account-subdomain>.workers.dev), `NEXT_PUBLIC_SITE_ORIGIN` matching the same URL. `RELEASE_SHA` is the commit SHA (falls back to git HEAD). D1/R2 config is generated at build time. The deploy script validates the exact previously verified staging account, D1 ID and origin, then uploads only the existing Worker. Apply and verify D1 migrations independently using authorized D1 Studio (transaction batches including the Wrangler migration ledger) or independently scoped D1 credentials. Capture a pre-migration Time Travel bookmark. Never use the Worker deployment token for direct D1/R2 API calls. Payments, cards and receipt delivery remain disabled.
@@ -47,8 +49,18 @@ npm run test:platform
 npm run test:phase01
 npm run build:platform
 npm run db:local
-npx wrangler dev --local --ip 127.0.0.1 --port 8787
+npx wrangler dev --config wrangler.development.jsonc --local --ip 127.0.0.1 --port 8787
 # separate terminal:
 npm run test:smoke
 ```
 The infrastructure suite uses isolated Miniflare D1/R2; the recovery suite tests real local SQLite eight-migration upgrades and backup restore equality. These are not Cloudflare deployment/restore tests. Browser checks require a working Chromium. No Phase 02 code is authorized until all Phase 01 gates pass.
+
+
+## Revision 1.1 — native Cloudflare Builds (owner approved)
+- Cloudflare dashboard: existing isolated Worker Settings > Builds > repository Victor-Kipruto-Rop/restaurant-demo; branch feature/restaurant-platform, root /; disable preview builds. Keep builds disabled while credentials and settings are being prepared.
+- Root wrangler.jsonc is a **fail-closed staging name marker**, not deployable; identifies the staging Worker to Builds. Development commands explicitly use wrangler.development.jsonc. Only the verified generated config is used for live staging upload.
+- Native build command: `npm run ci:cloudflare`. Native deploy command: `npm run deploy:cloudflare`. Node 24, Python 3.12+; existing locked dependencies automatically installed by Builds. Verification requires typecheck, complete API regression, infrastructure and recovery, static build/assets, local HTTP and desktop/mobile browser smoke; Chromium download is mandatory. Deploy step demands same exact build ID and Git SHA, then guarded staging upload and live HTTP/browser checks. No tests may be skipped if runner tooling fails.
+- Cloudflare injects WORKERS_CI, WORKERS_CI_BRANCH, WORKERS_CI_COMMIT_SHA and WORKERS_CI_BUILD_UUID. Exact staging account/DB/origin are validated and injected by the script. Do not set these identity values to different resources. Runtime secrets remain encrypted on Worker.
+- **Credential blocker:** native Builds currently only accepts user tokens; its token picker selected the original demo token which has extensive account/zone permissions. The new-token dialog supplies only a name, no scope selector; user API token policy UI exposes account/zone/user policies, not verified single-Worker scope. Do not save default token selection or enable builds until an acceptable single-Worker credential is available to native Builds. Existing isolated account-owned external deployment token is not supported as a native Builds token according to Cloudflare docs. No existing token modified or broad token created.
+- GitHub Actions fallback now manual verification only by default; legacy deploy requires distinct STAGING_LEGACY_DEPLOY_ENABLED=true, intentionally unset. Scheduled jobs cannot run automatically; a staging-only backup/monitoring schedule is still required. A distinct authorized direct deployment executor using the already scoped credential is another possible route but not proven here.
+- Official documentation: https://developers.cloudflare.com/workers/ci-cd/builds/configuration/ and https://developers.cloudflare.com/workers/authorization/workers/. Remain within free tier; no paid additions or unapproved R2 overages.

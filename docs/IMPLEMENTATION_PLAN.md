@@ -1,9 +1,11 @@
 # Ember & Table — Full implementation roadmap
 
-**Revision:** 1.0 (22 December 2026)  
+**Revision:** 1.1 (22 December 2026)  
 **Scope:** Kenya-first, premium, multi-restaurant digital dining and restaurant operations platform.  
 **Canonical tracker:** [PHASE_STATUS.md](PHASE_STATUS.md)  
 **Baseline:** feature/restaurant-platform, commit 3a96c977fc297e8ae8b64a20af5a823664fabcc2.
+
+Revision 1.1: owner approved replacing GitHub Actions with Cloudflare Workers Builds on the free tier; GitHub remains version control. Phase 01 gates, scope, staging isolation and least-privilege restrictions are unchanged. No paid services or broad account access authorized.
 
 ## 1. Objective and boundaries
 
@@ -54,7 +56,7 @@ Deliverables:
 - [ ] Configure D1 binding, migrations, explicit secret inventory, environment validation, HTTPS origin, CI checks, health/readiness, structured redacted logs, and alerting.
 - [ ] Provision media storage foundations (R2) with private defaults and scoped access; separate staging/production resources.
 - [ ] Configure automated backup/export, tested restore, deployment rollback, and basic load/error monitoring. Production provisioning/deployment waits for authorized launch.
-- [ ] Deploy staging via GitHub, record URL and exact version; set payments/delivery disabled by default.
+- [ ] Deploy staging via Cloudflare Workers Builds using the GitHub feature branch, record URL and exact version; set payments/delivery disabled by default.
 **Acceptance gate:** Fresh and upgraded staging migration verification; valid isolated DB, deployed Worker serving intended routes with static assets, health/readiness checks and live browser smoke checks; CI and backup/restore/rollback demonstrated. Existing public deployment remains unaffected. No provider payment required in this phase.
 **Dependencies:** User's authorized Cloudflare account, staging resources and available browser.
 
