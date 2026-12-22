@@ -43,3 +43,7 @@ Sample images from Unsplash (free photo pages or image search); replace with res
 - [Cappuccino](https://unsplash.com/photos/a-cappuccino-on-a-saucer-on-a-wooden-table-ZipA5UCv9as)
 - [Chocolate cake](https://unsplash.com/photos/a-slice-of-chocolate-cake-with-whipped-cream-and-cherry-6iNHI8joSH0)
 - [Burger and fries](https://unsplash.com/photos/burger-with-lettuce-and-fries-PxJ9zkM2wdA)
+
+## Cloudflare Pages deployment
+
+Import this repository in Cloudflare Pages with production branch `main`, framework preset `Next.js (Static HTML Export)`, build command `npm run build`, and output directory `out`. Pages injects `CF_PAGES=1` to enable the static export. Set `NODE_VERSION` to `24` in the build environment. Locally, verify the export with `CF_PAGES=1 npm run build` and serve `out/` with a static HTTP server. No Workers, backend, secrets or paid service are required for this demo.
