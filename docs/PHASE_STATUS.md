@@ -6,7 +6,7 @@ Last updated: 22 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Local infrastructure implementation/tests pass; remote account, staging resources, CI run, browser, alert and restore/rollback evidence not verified. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; deployment credential requires owner decision, CI failure and remaining live gates unverified. |
 | 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
@@ -40,15 +40,18 @@ Last updated: 22 December 2026.
 - [x] D1/R2 readiness with migration/schema/secrets checks, liveness, release ID and redacted request logs.
 - [x] CI workflow, nonmutating HTTP/browser scripts, scheduled backup/monitor workflow definitions and recovery/rollback runbook.
 - [x] Local typecheck, regression (55 auth, 35 runtime, 68 dining and simulated PayHero), static build, migration upgrade (all eight), isolated D1/R2 infrastructure, SQLite restore and static ASSETS test passed.
-- [ ] Verify authorized Cloudflare access and separate staging environment; no account token in workspace.
-- [ ] Provision remote D1 and private R2 media and backup buckets, runtime secrets, apply migrations and deploy.
-- [ ] Verify actual CI run, monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
+- [x] Authorized Cloudflare browser account access verified; isolated staging environment provisioned. No API token in workspace.
+- [x] Created staging D1 restaurant-platform-staging (ID 1419b1e0-476e-422d-b0f1-a0e49a8c067c), with zero tables before migrations. Dashboard verified.
+- [x] Created R2 restaurant-platform-staging-media and restaurant-platform-staging-backups; dashboard confirms public access disabled on both.
+- [x] Created separate restaurant-platform-staging Worker shell, origin https://restaurant-platform-staging.kiprutovictor39.workers.dev. Initial Hello World is not application deployment.
+- [ ] Configure dedicated build credential, runtime secrets, apply migrations and deploy; account-wide default build-token permission requires explicit user approval or narrowly scoped alternative.
+- [ ] Verify actual CI run (GitHub run 51122339380: verify failed, logs unavailable 404 and no steps returned), monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
 - [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging.
 - [ ] Verify deployed staging release SHA, desktop/mobile browser and live HTTP smoke; local Wrangler dev server blocked by environment uv_interface_addresses error and Chromium binary not installed.
 - [ ] Verify existing public demo unchanged via live evidence.
 - [ ] Record complete remote evidence and gate sign-off.
 
-**Decision:** Phase 01 remains BLOCKED on remote/live and browser evidence. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
+**Decision:** Phase 01 remains BLOCKED on build credential approval or scoped alternative, migration/deployment, CI failure diagnosis and remote/live verification. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)
 
