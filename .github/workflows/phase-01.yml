@@ -27,20 +27,11 @@ jobs:
       - run: npm run test:phase01
       - run: npm run build:platform
       - run: node tests/assets.mjs
-      - run: npm run db:local
       - name: Local HTTP and browser smoke
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-          npx wrangler dev --config wrangler.development.jsonc --local --ip 127.0.0.1 --port 8787 > /tmp/restaurant-worker.log 2>&1 &
-          WORKER=$!
-          trap 'kill "$WORKER" 2>/dev/null || true' EXIT
-          for i in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8787/api/readyz > /dev/null; then break; fi
-            sleep 2
-          done
-          npm run test:smoke
-          node tests/browser-smoke.mjs
+          node tests/local-http.mjs --browser
   deploy-staging:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/restaurant-platform' && vars.STAGING_LEGACY_DEPLOY_ENABLED == 'true'

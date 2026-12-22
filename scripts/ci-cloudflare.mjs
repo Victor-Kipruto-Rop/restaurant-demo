@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {execFileSync,spawn} from 'node:child_process';
+import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {verifiedStaging,validateScopedStaging} from './check-deploy.mjs';
 
@@ -37,15 +37,9 @@ async function main(){
   // Browser installation is required; failure stops the build. No provider calls.
   run('npm',['install','--no-save','--package-lock=false','playwright']);
   run('npx',['playwright','install','chromium']);
-  run('npm',['run','db:local']);
-  const origin='http://127.0.0.1:8787';
-  const localEnv={...env,RELEASE_SHA:'',TEST_ORIGIN:origin};
-  const worker=spawn(process.execPath,['node_modules/wrangler/bin/wrangler.js','dev','--config','wrangler.development.jsonc','--local','--ip','127.0.0.1','--port','8787'],{env:localEnv,stdio:'inherit'});
-  try{
-   await retryReady(origin);
-   run('npm',['run','test:smoke'],{RELEASE_SHA:'',TEST_ORIGIN:origin});
-   run(process.execPath,['tests/browser-smoke.mjs'],{TEST_ORIGIN:origin});
-  }finally{worker.kill('SIGTERM')}
+  // Fresh native Miniflare HTTP server uses the exact local asset configuration.
+  // Avoid Wrangler's host-network discovery and never contact remote bindings in preflight.
+  run(process.execPath,['tests/local-http.mjs','--browser']);
   fs.writeFileSync(marker,JSON.stringify(evidence),{mode:0o600});
   console.log('PASS: Cloudflare pre-deployment verification for '+head);
  }else if(mode==='deploy'){

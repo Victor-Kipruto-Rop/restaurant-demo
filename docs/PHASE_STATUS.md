@@ -68,6 +68,17 @@ Last updated: 22 December 2026.
 - [ ] Native CI and deploy: unavailable until a verified single-Worker deployment credential can be selected by native Builds or a permitted equivalent executor is configured. Existing account-owned scoped token remains in GitHub environment; native Builds officially supports user tokens only. No paid service selected.
 - [ ] Active backup scheduling, encrypted export/restore, monitoring alerts, rollback and live browser/HTTP verification.
 
+### Continuation — 22 December 2026
+
+- [x] Cloudflare dashboard now confirms the isolated staging Worker has D1 binding `DB` pointing to the exact migration-verified database ID and R2 binding `MEDIA` pointing to the private staging-media bucket. D1 preview value was left unset (no reuse of the staging database by preview environments). This is a shell configuration deployment, not deployment of the restaurant platform application.
+- [x] Staging observability settings saved: Logs enabled and Include Invocation logs disabled to avoid raw URLs (structured Worker logging remains configured). Builds still disabled; no existing public Worker or account-wide API token modified.
+- [x] Re-ran typecheck; 55 authentication, 35 runtime, 68 dining and isolated simulated PayHero checks; local infrastructure and eight-migration recovery suite; production export; seven static route/asset checks. All passed. No real provider calls.
+- [x] Added fresh Miniflare native asset-routing HTTP fixture and integrated it into Cloudflare pre-deploy and opt-in GitHub verification. Local HTTP test passed: readiness/liveness, disabled payment/receipt settings as currently enforced by readiness and catalog, catalog privacy, unauthorized staff 401, invalid QR 404, six HTML routes, image, and eight client JS bundles. Real localhost HTTP, not remote.
+- [x] Factored authenticated backup encryption/decryption; verified random IV, canonical key validation, wrong-key/corrupt snapshot rejection, private no-overwrite restore output and SQLite fixture recovery. Remote backup script now requires a separate credential and verifies a ciphertext readback; not executed remotely.
+- [ ] Browser smoke still unexecuted: system Chromium entry point is a dangling installation (binary absent) and no usable local browser executable is present. Native build requires browser installation and must fail closed if it fails.
+- [ ] Inspected account alert configuration. Custom anomaly monitors exist but live application and verified destination/incident/recovery evidence are still absent; no alert subscription was created and no paid provider selected.
+- [ ] Remaining remote acceptance remains unchanged: verified native build/least-privilege deployment, actual release SHA, live browser/HTTP checks, scheduled encrypted backup/remote restore, monitoring delivery and application rollback drill.
+
 **Decision:** Phase 01 remains BLOCKED by native Builds credential compatibility (and historical GitHub Actions billing lock), pending application deployment, encrypted remote backup/restore, monitoring/alerts, rollback and live verification. Scoped Worker credential storage, runtime secret configuration and isolated Time Travel restore are verified. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)

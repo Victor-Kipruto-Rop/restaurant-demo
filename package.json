@@ -13,12 +13,13 @@
     "deploy:platform": "npm run deploy:staging",
     "test:platform": "node tests/auth.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs",
     "deploy:staging": "node scripts/deploy-staging.mjs",
-    "test:phase01": "node tests/infrastructure.mjs && python3 tests/migration-recovery.py",
+    "test:phase01": "node tests/infrastructure.mjs && python3 tests/migration-recovery.py && node tests/backup-crypto.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "backup:staging": "node scripts/backup-staging.mjs",
     "config:staging": "node scripts/check-deploy.mjs",
     "ci:cloudflare": "node scripts/ci-cloudflare.mjs verify",
-    "deploy:cloudflare": "node scripts/ci-cloudflare.mjs deploy"
+    "deploy:cloudflare": "node scripts/ci-cloudflare.mjs deploy",
+    "test:local-http": "node tests/local-http.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
