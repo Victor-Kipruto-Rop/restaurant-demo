@@ -2,6 +2,10 @@
 A premium fictional restaurant platform for Kenya. All customer, table and venue data seeded in D1 is sample data.
 
 
+## Implementation roadmap
+
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only a passed phase unlocks the next phase.
+
 ## Screen demos
 
 These **illustrative screen previews** use the application's cream-and-green visual theme and fictional sample data. They are UI illustrations, not captured browser screenshots or evidence of a live deployment.
