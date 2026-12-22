@@ -70,6 +70,7 @@ Last updated: 22 December 2026.
 
 ### Continuation — 22 December 2026
 
+- [x] Versioned continuation: commit `d3e43c4db0777134226b21c82bb92db941f517bb` contains native localhost HTTP smoke, backup crypto validation, encrypted object readback and runbook changes. The remote `/api/readyz` was opened after binding configuration; it still returns the shell's `Hello World!`, so the application health gate is **not** passed. Existing public demo remains available with its original five sample dishes and reservation form; no public Worker changes were made.
 - [x] Cloudflare dashboard now confirms the isolated staging Worker has D1 binding `DB` pointing to the exact migration-verified database ID and R2 binding `MEDIA` pointing to the private staging-media bucket. D1 preview value was left unset (no reuse of the staging database by preview environments). This is a shell configuration deployment, not deployment of the restaurant platform application.
 - [x] Staging observability settings saved: Logs enabled and Include Invocation logs disabled to avoid raw URLs (structured Worker logging remains configured). Builds still disabled; no existing public Worker or account-wide API token modified.
 - [x] Re-ran typecheck; 55 authentication, 35 runtime, 68 dining and isolated simulated PayHero checks; local infrastructure and eight-migration recovery suite; production export; seven static route/asset checks. All passed. No real provider calls.
