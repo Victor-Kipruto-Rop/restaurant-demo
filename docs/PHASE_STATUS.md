@@ -6,7 +6,7 @@ Last updated: 22 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | IN PROGRESS | Baseline inspected; D1 binding placeholder; staging deployment and Cloudflare access not verified. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Local infrastructure implementation/tests pass; remote account, staging resources, CI run, browser, alert and restore/rollback evidence not verified. |
 | 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
@@ -35,13 +35,20 @@ Last updated: 22 December 2026.
 ## Active phase 01 log
 
 - [x] Record baseline commit, stack and successful local checks.
-- [ ] Full phase 01 audit and checklist.
-- [ ] Verify authorized Cloudflare access and separate staging environment.
-- [ ] Provision D1 and R2, secret inventory, migrations and staging deployment.
-- [ ] Implement and verify CI, health/readiness, monitoring and alerts.
-- [ ] Demonstrate backup/restore and rollback.
-- [ ] Verify staging desktop/mobile smoke and isolated data.
-- [ ] Record complete evidence, blocker resolutions and phase gate sign-off.
+- [x] Phase 01 audit, implementation and [runbook](PHASE_01_RUNBOOK.md).
+- [x] Separate local/development config, guarded generated staging config and non-deployable production template; disabled providers.
+- [x] D1/R2 readiness with migration/schema/secrets checks, liveness, release ID and redacted request logs.
+- [x] CI workflow, nonmutating HTTP/browser scripts, scheduled backup/monitor workflow definitions and recovery/rollback runbook.
+- [x] Local typecheck, regression (55 auth, 35 runtime, 68 dining and simulated PayHero), static build, migration upgrade (all eight), isolated D1/R2 infrastructure, SQLite restore and static ASSETS test passed.
+- [ ] Verify authorized Cloudflare access and separate staging environment; no account token in workspace.
+- [ ] Provision remote D1 and private R2 media and backup buckets, runtime secrets, apply migrations and deploy.
+- [ ] Verify actual CI run, monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
+- [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging.
+- [ ] Verify deployed staging release SHA, desktop/mobile browser and live HTTP smoke; local Wrangler dev server blocked by environment uv_interface_addresses error and Chromium binary not installed.
+- [ ] Verify existing public demo unchanged via live evidence.
+- [ ] Record complete remote evidence and gate sign-off.
+
+**Decision:** Phase 01 remains BLOCKED on remote/live and browser evidence. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)
 

@@ -1,0 +1,111 @@
+name: Phase 01 infrastructure
+on:
+  push:
+    branches: [feature/restaurant-platform]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: restaurant-platform-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:platform
+      - run: npm run test:phase01
+      - run: npm run build:platform
+      - run: node tests/assets.mjs
+      - run: npm run db:local
+      - name: Local HTTP and browser smoke
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/restaurant-worker.log 2>&1 &
+          WORKER=$!
+          trap 'kill "$WORKER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8787/api/readyz > /dev/null; then break; fi
+            sleep 2
+          done
+          npm run test:smoke
+          node tests/browser-smoke.mjs
+  deploy-staging:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/restaurant-platform' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      STAGING_D1_ID: ${{ vars.STAGING_D1_ID }}
+      STAGING_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+      RELEASE_SHA: ${{ github.sha }}
+      TEST_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:platform
+        env:
+          NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+      - run: npm run deploy:staging
+      - run: npm run test:smoke
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-smoke.mjs
+  monitor-staging:
+    if: github.event_name == 'schedule' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      TEST_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/restaurant-platform
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run test:smoke
+  backup-staging:
+    if: github.event_name == 'schedule' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      STAGING_D1_ID: ${{ vars.STAGING_D1_ID }}
+      STAGING_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+      STAGING_BACKUP_KEY: ${{ secrets.STAGING_BACKUP_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/restaurant-platform
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: RELEASE_SHA="$(git rev-parse HEAD)" npm run backup:staging

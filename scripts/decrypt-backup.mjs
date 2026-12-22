@@ -1,0 +1,10 @@
+import {createDecipheriv} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+const [input,output]=process.argv.slice(2);
+const key=Buffer.from(process.env.STAGING_BACKUP_KEY||'','base64');
+if(!input||!output||key.length!==32)throw Error('Usage: node scripts/decrypt-backup.mjs backup.enc restored.sql with STAGING_BACKUP_KEY set securely');
+const data=readFileSync(input);
+if(data.length<32||data.subarray(0,4).toString()!=='ETB1')throw Error('Invalid backup format');
+const decipher=createDecipheriv('aes-256-gcm',key,data.subarray(4,16));decipher.setAuthTag(data.subarray(16,32));
+const sql=Buffer.concat([decipher.update(data.subarray(32)),decipher.final()]);
+writeFileSync(output,sql,{mode:0o600,flag:'wx'});console.log('Authenticated backup decrypted to a private file. Restore only to isolated recovery database.');

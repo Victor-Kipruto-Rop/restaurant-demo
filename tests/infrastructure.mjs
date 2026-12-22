@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+import {execFileSync} from 'node:child_process';
+import {createStagingConfig} from '../scripts/check-deploy.mjs';
+const valid={STAGING_D1_ID:'e1234567-89ab-4cde-8123-456789abcdef',STAGING_ORIGIN:'https://restaurant-platform-staging.example.workers.dev',RELEASE_SHA:'a'.repeat(40)};
+const c=createStagingConfig(valid);
+assert.equal(c.name,'restaurant-platform-staging');assert.equal(c.vars.PAYMENTS_ENABLED,'false');assert.equal(c.vars.CARD_PAYMENTS_ENABLED,'false');assert.equal(c.vars.RECEIPT_DELIVERY_ENABLED,'false');assert.equal(c.r2_buckets[0].bucket_name,'restaurant-platform-staging-media');
+for(const bad of [{STAGING_D1_ID:'00000000-0000-0000-0000-000000000000'},{STAGING_ORIGIN:'https://restaurant-demo.example.workers.dev'},{STAGING_ORIGIN:'http://restaurant-platform-staging.example.workers.dev'},{RELEASE_SHA:'main'}])assert.throws(()=>createStagingConfig({...valid,...bad}));
+const compiled=await build({entryPoints:['worker/index.ts'],bundle:true,write:false,format:'esm',platform:'browser'});
+const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:compiled.outputFiles[0].text,compatibilityDate:'2026-12-22',d1Databases:{DB:'infra-test'},r2Buckets:{MEDIA:'infra-media'},bindings:{APP_ENV:'staging',RELEASE_SHA:valid.RELEASE_SHA,PUBLIC_ORIGIN:valid.STAGING_ORIGIN,SESSION_SECRET:'x'.repeat(40),ADMIN_PASSWORD:'test-only-password-strong',MANAGER_BOOTSTRAP_EMAIL:'owner@example.test',PAYMENTS_ENABLED:'false',CARD_PAYMENTS_ENABLED:'false',RECEIPT_DELIVERY_ENABLED:'false'}}));
+const stmts=JSON.parse(execFileSync('python3',['-c',`import sqlite3,glob,json
+r=[]
+for path in sorted(glob.glob('migrations/*.sql')):
+ s=''
+ for line in open(path):
+  s+=line
+  if sqlite3.complete_statement(s):r.append(s.strip());s=''
+ if s.strip():r.append(s)
+ r.append("INSERT INTO d1_migrations(name) VALUES ('"+path.split('/')[-1]+"')")
+print(json.dumps(r))`],{encoding:'utf8'}));
+async function get(path,status){const r=await mf.dispatchFetch(valid.STAGING_ORIGIN+path);assert.equal(r.status,status);return r.json()}
+try{
+ assert.equal((await get('/api/livez',200)).ok,true);
+ assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
+ const db=await mf.getD1Database('DB');await db.prepare('CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY,name TEXT UNIQUE)').run();
+ for(const s of stmts)await db.prepare(s).run();
+ const ready=await get('/api/readyz',200);assert.deepEqual(ready.checks,{database:'ok',media:'ok',configuration:'ok'});assert.equal(ready.release,valid.RELEASE_SHA);
+ assert.equal((await get('/api/health',200)).ok,true);
+ const cat=await get('/api/catalog',200);assert.equal(cat.items.length,48);assert.equal(cat.payments_enabled,false);assert.equal(cat.card_enabled,false);assert.ok(cat.tables.every(x=>!x.qr_token));
+ await db.prepare("DELETE FROM d1_migrations WHERE name='0008_expanded_menu.sql'").run();assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
+ assert.equal((await get('/api/livez',200)).ok,true);
+ console.log('PASS: staging identity guards, disabled providers, live vs ready behavior, migration checks, D1/R2 and config readiness, release marker, catalog privacy');
+}finally{await mf.dispose()}

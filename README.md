@@ -51,12 +51,7 @@ npx wrangler dev --local
 The integration tests run real Worker handlers against isolated Miniflare D1 databases with simulated provider responses. They never send actual payments or messages.
 
 ## Cloudflare staging deployment
-1. Create a **separate** D1 named restaurant-platform-staging and replace the all-zero placeholder database_id in wrangler.jsonc with its actual identifier. Do not use the existing production Worker database.
-2. In Cloudflare Workers & Pages, create a separate Worker connected to the GitHub feature branch. Name it restaurant-platform-staging.
-3. Set build command `npm run build:platform` and deploy command `npm run deploy:staging`. The deploy command validates the database configuration, applies migrations, then deploys the static frontend and API Worker. Set Node version 24.
-4. Set encrypted secrets ADMIN_PASSWORD (at least 16 characters, unique) and SESSION_SECRET (at least 32 characters). Set MANAGER_BOOTSTRAP_EMAIL and configure the verification email provider. Sign in through /auth/?kind=staff with the bootstrap email and password, verify the email and enroll MFA, then create staff using Staff & roles. Supervisors and waiters must have a branch assigned. Never commit secrets.
-5. Verify /api/health, /admin/, /order/, and QR menu access. Keep payments and delivery disabled until staging has been verified. Set PUBLIC_ORIGIN to the actual HTTPS Worker origin and NEXT_PUBLIC_SITE_ORIGIN at build time to the same value. The fictional demo is noindex; enable SEO indexing only for an actual commissioned restaurant.
-6. The current existing live restaurant-demo Worker remains untouched.
+Follow the [Phase 01 runbook](docs/PHASE_01_RUNBOOK.md) for complete environment setup, restricted staging D1/R2, CI, resource checks, secrets, backup and rollback procedures. The root Wrangler config is local development only. The staging config is generated from the actual staging resource variables; production is a non-deployable template. No live payment or receipt delivery during Phase 01.
 
 ## Payment integrations
 - **PayHero M-Pesa**: configure secret PAYHERO_TOKEN as the Basic token without the Basic prefix; add PAYHERO_CHANNEL_ID and PUBLIC_ORIGIN variables; set PAYMENTS_ENABLED=true only after authorized merchant testing. STK prompts are initiated only for explicit customer consent. A provider callback triggers an authoritative transaction-status verification. Duplicate attempts are blocked; ambiguous requests stay in review.

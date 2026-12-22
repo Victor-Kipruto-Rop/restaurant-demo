@@ -9,10 +9,14 @@
     "typecheck": "tsc --noEmit",
     "build:platform": "CF_PAGES=1 next build",
     "dev:platform": "npm run build:platform && wrangler dev --local",
-    "db:local": "wrangler d1 migrations apply restaurant-platform-staging --local",
-    "deploy:platform": "npm run build:platform && wrangler deploy",
+    "db:local": "wrangler d1 migrations apply restaurant-platform-development --local",
+    "deploy:platform": "npm run deploy:staging",
     "test:platform": "node tests/auth.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs",
-    "deploy:staging": "node scripts/check-deploy.mjs && wrangler d1 migrations apply restaurant-platform-staging --remote && wrangler deploy"
+    "deploy:staging": "node scripts/deploy-staging.mjs",
+    "test:phase01": "node tests/infrastructure.mjs && python3 tests/migration-recovery.py",
+    "test:smoke": "node tests/smoke.mjs",
+    "backup:staging": "node scripts/backup-staging.mjs",
+    "config:staging": "node scripts/check-deploy.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
