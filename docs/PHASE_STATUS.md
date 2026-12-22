@@ -6,7 +6,7 @@ Last updated: 22 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped credential authorized but secure GitHub storage unavailable; CI failure and remaining live gates unverified. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped Worker credential and runtime secrets configured; GitHub Actions billing lock prevents CI and deployment; remaining live gates unverified. |
 | 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
@@ -46,15 +46,19 @@ Last updated: 22 December 2026.
 - [x] Created separate restaurant-platform-staging Worker shell, origin https://restaurant-platform-staging.kiprutovictor39.workers.dev. Initial Hello World is not application deployment.
 - [x] Applied all eight repository migrations directly in authorized staging D1 Studio, transaction batches 25/25, 20/20, 52/52, 2/2; each includes Wrangler-compatible migration ledger writes. Pre-migration Time Travel bookmark captured. Live read-only checks: eight exact migration names, 48 items, eight categories, two branches, 13 dining tables with 13 QR tokens, 10 triggers, zero foreign-key violations. No real customer data or payment activity.
 - [x] User authorized only narrowly scoped deployment credentials. Deployment script pins verified account, Worker, D1 ID and origin, deploys existing Worker only, with independent D1 migration administration. CI uses separate deployment and backup secret names.
-- [ ] Store scoped Individual Workers Editor token in GitHub staging environment, configure runtime secrets and deploy. Cloud browser still showed GitHub sign-in after user reported signing in; no broad token generated.
-- [ ] Verify actual CI run (GitHub runs 51122339380 and 51126024724: verify failed, logs unavailable 404 BlobNotFound and no steps returned; deploy job skipped), monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
-- [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging.
+- [x] GitHub MFA sign-in completed; staging environment ID 31768454300 created with exact feature/restaurant-platform branch rule. Account-owned Individual Workers Editor scoped to restaurant-platform-staging stored directly in encrypted GitHub environment secret CLOUDFLARE_STAGING_WORKER_TOKEN. Verified environment variables STAGING_D1_ID, STAGING_ORIGIN, CLOUDFLARE_ACCOUNT_ID and repository switch STAGING_DEPLOY_ENABLED=true. Deployment remains dependent on passing CI.
+- [x] Encrypted staging Worker runtime secrets SESSION_SECRET, ADMIN_PASSWORD and MANAGER_BOOTSTRAP_EMAIL configured and verified by secret names/encrypted status; no values included in source. Generated bootstrap password requires controlled owner setup before staff access. Live application readiness not yet verified.
+- [x] Cloudflare D1 Time Travel drill: separate disposable restaurant-platform-staging-recovery (ID 208ec100-46a0-4e42-a92d-30f97ab77f2a). Fictional fixture amount 1450 changed to 1; dashboard restored original bookmark 00000000-00000008-00005149-a0e06ad21760e85e2a2aee440fd80c05; read-only query confirmed 1450 restored. No live staging data restored or modified. This does not satisfy encrypted export/restore acceptance.
+- [ ] Actual staging application deployment: not executed; only isolated Worker shell/configuration exists.
+- [ ] Verify actual CI: authenticated GitHub Actions [run 51126024724](https://github.com/Victor-Kipruto-Rop/restaurant-demo/actions/runs/51126024724) annotation confirms: "The job was not started because your account is locked due to a billing issue." No test steps ran and deployment skipped. Account owner must resolve billing lock; no billing or plan changes made.
+- [ ] Verify monitoring/alert delivery and active backup scheduling. GitHub schedule requires default-branch workflow or separate authorized scheduler; current staging environment is feature-branch-only. Worker logs enabled, but runtime log and alert evidence pending.
+- [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging. Backup API credential and encryption key are not yet configured; do not reuse the individual Worker token or grant broad account permissions.
 - [ ] Verify deployed staging release SHA, desktop/mobile browser and live HTTP smoke; local Wrangler dev server blocked by environment uv_interface_addresses error and Chromium binary not installed.
 - [x] Existing public demo opened successfully at its original URL; original five-item catalog and reservation form visible, no changes made to its Worker. This is availability/visible baseline evidence, not a binary comparison of public deployment versions.
 - [x] Re-ran local typecheck, 55 auth, 35 runtime, 68 dining, simulated PayHero, infrastructure and local SQLite recovery, production static build, seven static asset route checks and local migration status (no migrations remaining): all passed on updated scoped deployment code.
 - [ ] Record complete remote evidence and gate sign-off.
 
-**Decision:** Phase 01 remains BLOCKED on secure scoped credential storage, runtime secrets/deployment, CI failure diagnosis and remote recovery/monitoring/live verification. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
+**Decision:** Phase 01 remains BLOCKED by the confirmed GitHub Actions billing lock and pending application deployment, encrypted remote backup/restore, monitoring/alerts, rollback and live verification. Scoped Worker credential storage, runtime secret configuration and isolated Time Travel restore are verified. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)
 
