@@ -1,6 +1,26 @@
 # Ember & Table — Digital restaurant operations
 A premium fictional restaurant platform for Kenya. All customer, table and venue data seeded in D1 is sample data.
 
+
+## Screen demos
+
+These **illustrative screen previews** use the application's cream-and-green visual theme and fictional sample data. They are UI illustrations, not captured browser screenshots or evidence of a live deployment.
+
+### Unified sign-in and registration
+![Illustrative preview of the shared authentication page](docs/screens/authentication.jpg)
+
+### QR table menu and customer ordering
+![Illustrative preview of the table menu and selected quantities](docs/screens/table-ordering.jpg)
+
+### Waiter and supervisor order queue
+![Illustrative preview of table tickets and service actions](docs/screens/waiter-queue.jpg)
+
+### Manager dashboard
+![Illustrative preview of restaurant operations and sales metrics](docs/screens/manager-dashboard.jpg)
+
+### Payment, receipt and feedback
+![Illustrative preview of checkout and digital receipt](docs/screens/payment-receipt.jpg)
+
 ## Working flow
 1. A manager sets up branches, dining tables and menu items. Each table receives its own random QR token. The manager/supervisor downloads or prints its QR code from **Tables & QR**. Public catalog requests never reveal the tokens.
 2. The customer scans the physical QR and opens /table/?qr=... . The verified branch/table is locked. The customer enters party size, optionally names the guests, selects items, quantities and notes, and sends the order.
