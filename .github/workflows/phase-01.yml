@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 25
     environment: staging
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_WORKER_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       STAGING_D1_ID: ${{ vars.STAGING_D1_ID }}
       STAGING_ORIGIN: ${{ vars.STAGING_ORIGIN }}
@@ -94,7 +94,7 @@ jobs:
     timeout-minutes: 20
     environment: staging
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STAGING_BACKUP_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       STAGING_D1_ID: ${{ vars.STAGING_D1_ID }}
       STAGING_ORIGIN: ${{ vars.STAGING_ORIGIN }}

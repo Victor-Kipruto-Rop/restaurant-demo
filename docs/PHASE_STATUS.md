@@ -6,7 +6,7 @@ Last updated: 22 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; deployment credential requires owner decision, CI failure and remaining live gates unverified. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped credential authorized but secure GitHub storage unavailable; CI failure and remaining live gates unverified. |
 | 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
@@ -44,14 +44,16 @@ Last updated: 22 December 2026.
 - [x] Created staging D1 restaurant-platform-staging (ID 1419b1e0-476e-422d-b0f1-a0e49a8c067c), with zero tables before migrations. Dashboard verified.
 - [x] Created R2 restaurant-platform-staging-media and restaurant-platform-staging-backups; dashboard confirms public access disabled on both.
 - [x] Created separate restaurant-platform-staging Worker shell, origin https://restaurant-platform-staging.kiprutovictor39.workers.dev. Initial Hello World is not application deployment.
-- [ ] Configure dedicated build credential, runtime secrets, apply migrations and deploy; account-wide default build-token permission requires explicit user approval or narrowly scoped alternative.
+- [x] Applied all eight repository migrations directly in authorized staging D1 Studio, transaction batches 25/25, 20/20, 52/52, 2/2; each includes Wrangler-compatible migration ledger writes. Pre-migration Time Travel bookmark captured. Live read-only checks: eight exact migration names, 48 items, eight categories, two branches, 13 dining tables with 13 QR tokens, 10 triggers, zero foreign-key violations. No real customer data or payment activity.
+- [x] User authorized only narrowly scoped deployment credentials. Deployment script pins verified account, Worker, D1 ID and origin, deploys existing Worker only, with independent D1 migration administration. CI uses separate deployment and backup secret names.
+- [ ] Store scoped Individual Workers Editor token in GitHub staging environment, configure runtime secrets and deploy. Cloud browser still showed GitHub sign-in after user reported signing in; no broad token generated.
 - [ ] Verify actual CI run (GitHub run 51122339380: verify failed, logs unavailable 404 and no steps returned), monitoring/alert delivery and active backup scheduling (GitHub schedule requires default-branch workflow or other authorized scheduler).
 - [ ] Demonstrate remote encrypted backup/restore and Worker rollback on staging.
 - [ ] Verify deployed staging release SHA, desktop/mobile browser and live HTTP smoke; local Wrangler dev server blocked by environment uv_interface_addresses error and Chromium binary not installed.
 - [ ] Verify existing public demo unchanged via live evidence.
 - [ ] Record complete remote evidence and gate sign-off.
 
-**Decision:** Phase 01 remains BLOCKED on build credential approval or scoped alternative, migration/deployment, CI failure diagnosis and remote/live verification. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
+**Decision:** Phase 01 remains BLOCKED on secure scoped credential storage, runtime secrets/deployment, CI failure diagnosis and remote recovery/monitoring/live verification. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
 
 ## Required closeout record (copy for each phase)
 
