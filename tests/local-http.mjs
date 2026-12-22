@@ -7,6 +7,12 @@ import {readFileSync} from 'node:fs';
 // Exercise the built site and Worker through real localhost HTTP with native
 // Miniflare asset routing and fresh, isolated D1/R2; never a remote binding.
 const browser=process.argv.includes('--browser');
+const verification=new Map();
+const mockProvider=async req=>{
+ if(new URL(req.url).origin!=='https://api.resend.com')throw Error('Unexpected fixture outbound request');
+ const b=await req.json(),code=b.text.match(/\b\d{6}\b/)?.[0];
+ assert.match(code,/^\d{6}$/);assert.ok(b.to[0].endsWith('@example.test'));verification.set(b.to[0],code);return Response.json({id:'local-email-fixture'});
+};
 const config=JSON.parse(readFileSync('wrangler.development.jsonc','utf8'));
 assert.equal(config.name,'restaurant-platform-development');
 const compiled=await build({entryPoints:[config.main],bundle:true,write:false,format:'esm',platform:'browser'});
@@ -14,8 +20,8 @@ const mf=new Miniflare(convertV4MiniflareOptions({
  modules:true,script:compiled.outputFiles[0].text,compatibilityDate:config.compatibility_date,
  host:'127.0.0.1',port:0,
  assets:{...config.assets,routerConfig:{has_user_worker:true}},
- d1Databases:{DB:'local-http-fixture'},r2Buckets:{MEDIA:'local-http-media'},
- bindings:{...config.vars,APP_ENV:'development',RELEASE_SHA:'local',SESSION_SECRET:'fixture-session-secret-only-not-for-use',ADMIN_PASSWORD:'fixture-password-only-not-for-use',MANAGER_BOOTSTRAP_EMAIL:'owner@example.test'}
+ d1Databases:{DB:'local-http-fixture'},r2Buckets:{MEDIA:'local-http-media'},...(browser?{outboundService:mockProvider}:{}),
+ bindings:{...config.vars,APP_ENV:'development',RELEASE_SHA:'local',SESSION_SECRET:'fixture-session-secret-only-not-for-use',ADMIN_PASSWORD:'fixture-password-only-not-for-use',MANAGER_BOOTSTRAP_EMAIL:'owner@example.test',...(browser?{AUTH_EMAIL_ENABLED:'true',RESEND_API_KEY:'fixture-email-key',AUTH_EMAIL_FROM:'sender@example.test'}:{})}
 }));
 try{
  const db=await mf.getD1Database('DB');
@@ -38,6 +44,7 @@ print(json.dumps(result))`],{encoding:'utf8'}));
  const env={...process.env,TEST_ORIGIN:origin,RELEASE_SHA:''};
  execFileSync(process.execPath,['tests/smoke.mjs'],{env,stdio:'inherit'});
  // Include client-side bundles, not just HTML and a single raster image.
+ const authPage=await fetch(origin+'/auth/');assert.equal(authPage.status,200);assert.equal(authPage.headers.get('x-frame-options'),'DENY');assert.equal(authPage.headers.get('referrer-policy'),'no-referrer');
  const page=await (await fetch(origin+'/')).text();
  const js=[...new Set([...page.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map(m=>m[1]))];
  assert.ok(js.length>0,'Missing static client scripts');
@@ -46,6 +53,6 @@ print(json.dumps(result))`],{encoding:'utf8'}));
   const r=await fetch(origin+src);assert.equal(r.status,200,src);
   assert.match(r.headers.get('content-type')||'',/javascript/);
  }
- if(browser)execFileSync(process.execPath,['tests/browser-smoke.mjs'],{env,stdio:'inherit'});
+ if(browser){execFileSync(process.execPath,['tests/browser-smoke.mjs'],{env,stdio:'inherit'});const {verifyAuthBrowser}=await import('./browser-auth.mjs');await verifyAuthBrowser(origin,verification)}
  console.log('PASS: native local asset routing and actual HTTP smoke on fresh isolated D1/R2; '+js.length+' client bundles served. '+(browser?'Desktop/mobile browser passed.':'Browser not run.'));
 }finally{await mf.dispose()}

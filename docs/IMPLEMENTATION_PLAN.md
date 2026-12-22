@@ -1,11 +1,13 @@
 # Ember & Table — Full implementation roadmap
 
-**Revision:** 1.1 (22 December 2026)  
+**Revision:** 1.2 (22 December 2026)
 **Scope:** Kenya-first, premium, multi-restaurant digital dining and restaurant operations platform.  
 **Canonical tracker:** [PHASE_STATUS.md](PHASE_STATUS.md)  
 **Baseline:** feature/restaurant-platform, commit 3a96c977fc297e8ae8b64a20af5a823664fabcc2.
 
 Revision 1.1: owner approved replacing GitHub Actions with Cloudflare Workers Builds on the free tier; GitHub remains version control. Phase 01 gates, scope, staging isolation and least-privilege restrictions are unchanged. No paid services or broad account access authorized.
+
+Revision 1.2: authentication implementation is authorized to continue while Phase 01's automation, alerting, backup and rollback gates remain open. This is a narrowly limited exception for authentication work in Phase 02, not Phase 01 acceptance or authorization to begin other later-phase features. Initial staging provider priority is email and Google OAuth; SMS must remain disabled until authorized credentials are supplied. See the separate [authentication verification record](AUTHENTICATION_VERIFICATION.md) and [staging release record](STAGING_RELEASE_VERIFICATION.md). All other gates and staging/production separation remain unchanged.
 
 ## 1. Objective and boundaries
 
@@ -25,7 +27,7 @@ The existing application is an implementation baseline, **not a production relea
 
 ## 3. Non-negotiable execution protocol
 
-1. Work on the **first non-PASSED phase** in PHASE_STATUS.md. No skipped phase, silent regrouping, speculative later-phase implementation or parallel unrelated phases. A phase may contain multiple coherent subtasks/commits.
+1. Work on the **first non-PASSED phase** in PHASE_STATUS.md, except the explicit authentication-only revision 1.2 above. No skipped phase, silent regrouping, speculative later-phase implementation or parallel unrelated phases. A phase may contain multiple coherent subtasks/commits.
 2. At the start of a phase, read the plan, tracker and repository, assess existing code and gaps, document its checklist and acceptance tests. Preserve prior functionality; treat previously written code as reusable baseline, not automatic phase completion.
 3. Implement every requirement for the current phase end to end: UI, API, persistence, relationships, authorization, validation, audit/logging, failures, recovery, documentation and tests as applicable. No fake buttons, hard-coded success, simulated provider results disguised as live, or unlabelled mockups. A local mock is valid only for tests clearly described as simulated.
 4. Run typecheck, the complete regression suite, production build, new phase-specific positive/negative tests, and relevant browser tests. For deployment/provider requirements, verify actual staging results, not only an HTTP mock. Explicitly document any unsupported, failed or unexecuted check.
@@ -68,7 +70,7 @@ Deliverables:
 - [ ] Add device/session listing and revocation, suspicious login alerts, passkey option where supported while maintaining MFA policy, safe operator-assisted recovery, secret rotation and audit trail.
 - [ ] Enforce security headers, cookie/CSRF protections, rate limiting and validation; test account linking, OAuth replay, role escalation and tenant isolation.
 **Acceptance gate:** Two independent tenants with overlapping branch/table labels cannot access each other's data or credentials; live email/SMS and Google sign-in verified; staff and customer MFA paths, recovery and session revocation pass; role matrix tested; no registration privilege escalation.
-**Dependencies:** Phase 01, provider sandbox/authorized accounts, verified sender, OAuth configuration.
+**Dependencies:** Full Phase 02 acceptance requires Phase 01, provider sandbox/authorized accounts, verified sender, OAuth configuration. SMS remains disabled until credentials are supplied; provider and tenant isolation acceptance gates are not waived.
 
 #### Phase 03 — Premium restaurant website and catalog
 Deliverables:

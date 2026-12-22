@@ -25,6 +25,9 @@
     "PAYHERO_CHANNEL_ID": "",
     "CARD_PAYMENTS_ENABLED": "false",
     "RECEIPT_DELIVERY_ENABLED": "false",
+    "AUTH_EMAIL_ENABLED": "true",
+    "AUTH_SMS_ENABLED": "false",
+    "AUTH_GOOGLE_ENABLED": "true",
     "APP_ENV": "development",
     "RELEASE_SHA": "local"
   },

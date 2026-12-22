@@ -2,3 +2,14 @@
 @media(max-width:850px){.auth-shell{grid-template-columns:1fr}.auth-visual{display:none}.auth-main{padding:20px 5%;min-height:100vh;justify-content:flex-start}.auth-back{position:static;align-self:flex-start}.auth-card{padding:26px 0;max-width:480px}.auth-mobile-logo{display:flex;margin-bottom:8px}.auth-card h2{font-size:37px}.auth-card p{font-size:13px}.auth-card{gap:15px}.auth-recovery{grid-template-columns:1fr}}
 .auth-settings{border:1px solid #deded6;border-radius:10px;padding:13px}.auth-settings summary{cursor:pointer;font-weight:600;font-size:13px}.auth-settings form{margin-top:14px}
 .auth-text-link{justify-self:end;background:none;border:0;text-decoration:underline;color:#233b2e;font-size:13px;font-weight:600}
+.auth-notice{background:#e7eee1;color:#294f36;border:1px solid #c8dbc4;padding:12px;border-radius:9px;font-size:13px}
+.auth-attention{padding:11px 12px;background:#f7efe0;color:#735530;border:1px solid #ead9b8;border-radius:9px;font-size:12px;line-height:1.5}
+.auth-security-section{display:grid;gap:12px;border:1px solid #deded6;border-radius:12px;padding:14px}
+.auth-section-heading{display:flex;align-items:center;gap:9px;color:#243b2c}.auth-section-heading h3{font-size:16px;font-weight:700}
+.auth-session-list{display:grid;gap:8px}.auth-session{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px;background:white;border:1px solid #e3e2d8;border-radius:9px}
+.auth-session>div,.auth-activity{display:grid;gap:5px;min-width:0}.auth-session b,.auth-activity b{font-size:13px}.auth-session small,.auth-activity small{font-size:11px;color:#6c776b;overflow-wrap:anywhere}
+.auth-current{justify-self:start;padding:3px 7px;background:#e4ebdf;color:#315539;border-radius:20px;font-size:10px;font-weight:700}
+.auth-small-button{padding:7px 9px;background:white;color:#315539;border:1px solid #d5ddd1;border-radius:7px;font-size:12px;font-weight:650;flex:none;min-height:34px}
+.auth-small-button:hover,.auth-outline:hover{border-color:#4c6f53}.auth-outline:disabled,.auth-small-button:disabled{opacity:.5;cursor:not-allowed}
+.auth-activity{border-bottom:1px solid #e3e2d8;padding:7px 0}.auth-activity:last-child{border-bottom:0}
+.auth-confirm{background:#f0f1e8;border:1px solid #dce1d6;border-radius:10px;padding:13px}

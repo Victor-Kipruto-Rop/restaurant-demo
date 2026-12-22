@@ -10,7 +10,7 @@ for(const bad of [{WORKERS_CI:'0'},{WORKERS_CI_BRANCH:'main'},{WORKERS_CI_COMMIT
 const valid={STAGING_D1_ID:'e1234567-89ab-4cde-8123-456789abcdef',STAGING_ORIGIN:'https://restaurant-platform-staging.example.workers.dev',RELEASE_SHA:'a'.repeat(40)};
 const c=createStagingConfig(valid);
 assert.equal(c.observability.enabled,true);assert.equal(c.observability.head_sampling_rate,1);assert.deepEqual(c.observability.logs,{enabled:true,invocation_logs:false});assert.deepEqual(c.observability.issues,{enabled:false});
-assert.equal(c.name,'restaurant-platform-staging');assert.equal(c.vars.PAYMENTS_ENABLED,'false');assert.equal(c.vars.CARD_PAYMENTS_ENABLED,'false');assert.equal(c.vars.RECEIPT_DELIVERY_ENABLED,'false');assert.equal(c.r2_buckets[0].bucket_name,'restaurant-platform-staging-media');
+assert.equal(c.name,'restaurant-platform-staging');assert.equal(c.vars.PAYMENTS_ENABLED,'false');assert.equal(c.vars.CARD_PAYMENTS_ENABLED,'false');assert.equal(c.vars.RECEIPT_DELIVERY_ENABLED,'false');assert.equal(c.vars.AUTH_EMAIL_ENABLED,'true');assert.equal(c.vars.AUTH_GOOGLE_ENABLED,'true');assert.equal(c.vars.AUTH_SMS_ENABLED,'false');assert.equal(c.r2_buckets[0].bucket_name,'restaurant-platform-staging-media');
 for(const bad of [{STAGING_D1_ID:'00000000-0000-0000-0000-000000000000'},{STAGING_ORIGIN:'https://restaurant-demo.example.workers.dev'},{STAGING_ORIGIN:'http://restaurant-platform-staging.example.workers.dev'},{RELEASE_SHA:'main'}])assert.throws(()=>createStagingConfig({...valid,...bad}));
 assert.equal(validateScopedStaging({...verifiedStaging,RELEASE_SHA:valid.RELEASE_SHA}).d1_databases[0].database_id,verifiedStaging.STAGING_D1_ID);
 for(const name of Object.keys(verifiedStaging))assert.throws(()=>validateScopedStaging({...verifiedStaging,RELEASE_SHA:valid.RELEASE_SHA,[name]:'unverified'}));
@@ -28,14 +28,14 @@ for path in sorted(glob.glob('migrations/*.sql')):
 print(json.dumps(r))`],{encoding:'utf8'}));
 async function get(path,status){const r=await mf.dispatchFetch(valid.STAGING_ORIGIN+path);assert.equal(r.status,status);return r.json()}
 try{
- assert.equal((await get('/api/livez',200)).ok,true);
+ assert.equal((await get('/api/livez',200)).ok,true);assert.deepEqual(await get('/api/auth/config',200),{email:false,phone:false,google:false});
  assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
  const db=await mf.getD1Database('DB');await db.prepare('CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY,name TEXT UNIQUE)').run();
  for(const s of stmts)await db.prepare(s).run();
  const ready=await get('/api/readyz',200);assert.deepEqual(ready.checks,{database:'ok',media:'ok',configuration:'ok'});assert.equal(ready.release,valid.RELEASE_SHA);
  assert.equal((await get('/api/health',200)).ok,true);
  const cat=await get('/api/catalog',200);assert.equal(cat.items.length,48);assert.equal(cat.payments_enabled,false);assert.equal(cat.card_enabled,false);assert.ok(cat.tables.every(x=>!x.qr_token));
- await db.prepare("DELETE FROM d1_migrations WHERE name='0008_expanded_menu.sql'").run();assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
+ await db.prepare("DELETE FROM d1_migrations WHERE name='0009_auth_session_security.sql'").run();assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
  assert.equal((await get('/api/livez',200)).ok,true);
  console.log('PASS: staging identity guards, disabled providers, live vs ready behavior, migration checks, D1/R2 and config readiness, release marker, catalog privacy');
 }finally{await mf.dispose()}
