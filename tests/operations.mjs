@@ -44,8 +44,10 @@ print('restored')`],{input:sql,encoding:'utf8'});assert.equal(restore.trim(),'re
  await db.prepare('CREATE TABLE unknown_future_table(id INTEGER)').run();await call('backup',500);
  assert.equal((await bucket.list({prefix:'ops-snapshots/'})).objects.length,1);
  await call('monitor');assert.equal(alerts.length,0);
+ let state=await (await bucket.get('ops-state/readiness.json')).json();assert.equal(state.reason,'ok');assert.equal(state.http_status,200);assert.ok(state.observed_at);
  healthy=false;await call('monitor');assert.equal(alerts.length,1);assert.match(alerts[0].subject,/unhealthy/);assert.deepEqual(alerts[0].to,['operations@example.test']);
  await call('monitor');assert.equal(alerts.length,1);
+ state=await (await bucket.get('ops-state/readiness.json')).json();assert.equal(state.reason,'http_failure');assert.equal(state.http_status,503);assert.equal(state.notified,true);
  healthy=true;await call('monitor');assert.equal(alerts.length,2);assert.match(alerts[1].subject,/healthy/);
  console.log('PASS: simulated staging scheduled operations, encrypted R2 readback and isolated SQL restore, unexpected schema rejection, readiness alert and recovery deduplication. No live service calls.');
 }finally{await mf.dispose()}

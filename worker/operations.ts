@@ -71,7 +71,7 @@ export async function backup(e:OperationsEnv,time:number){
   if(recovered.length!==plain.length||!recovered.every((x,i)=>x===plain[i]))throw Error('snapshot readback mismatch');
   console.log(JSON.stringify({event:'staging_backup_verified',bytes:envelope.length}));
 }
-type Status={state:'healthy'|'unhealthy';notified:boolean;attempts:number};
+type Status={state:'healthy'|'unhealthy';notified:boolean;attempts:number;observed_at?:string;reason?:string;http_status?:number|null};
 const statusKey='ops-state/readiness.json';
 async function alert(e:OperationsEnv,state:Status['state'],time:number){
   const to=e.OPS_ALERT_RECIPIENT;
@@ -83,19 +83,29 @@ export async function monitor(e:OperationsEnv,time:number){
   const origin=validatedOrigin(e);
   let state:Status['state']='unhealthy';
   const start=Date.now();
+  let reason='fetch_failed',http_status:number|null=null;
   try{
     const r=await fetch(origin+'/api/readyz',{signal:AbortSignal.timeout(10000),redirect:'error',cache:'no-store'});
-    const body=await r.json() as {ok?:boolean;environment?:string;release?:string};
-    if(r.ok&&body.ok===true&&body.environment==='staging'&&/^[a-f0-9]{40}$/.test(body.release||''))state='healthy';
+    http_status=r.status;
+    reason=r.ok?'invalid_readiness_response':'http_failure';
+    if(r.ok){
+      const body=await r.json() as {ok?:boolean;environment?:string;release?:string};
+      if(body.ok===true&&body.environment==='staging'&&/^[a-f0-9]{40}$/.test(body.release||'')){state='healthy';reason='ok'}
+    }
   }catch{}
-  console.log(JSON.stringify({event:'staging_readiness_probe',state,duration_ms:Date.now()-start}));
+  console.log(JSON.stringify({event:'staging_readiness_probe',state,reason,http_status,duration_ms:Date.now()-start}));
   const previous=await e.BACKUPS.get(statusKey);
   const old=previous?await previous.json<Status>():null;
-  if(old?.state===state&&(old.notified||old.attempts>=3))return;
+  const observation={state,observed_at:new Date(time).toISOString(),reason,http_status};
+  if(old?.state===state&&(old.notified||old.attempts>=3)){
+    // Refresh the heartbeat without repeating a notification.
+    await e.BACKUPS.put(statusKey,JSON.stringify({...old,...observation}));
+    return;
+  }
   // No email for the first healthy sample; retry a failed incident/recovery send on the next probe.
   let notified=!old&&state==='healthy';
   if(!notified){try{notified=await alert(e,state,time)}catch{notified=false}}
-  await e.BACKUPS.put(statusKey,JSON.stringify({state,notified,attempts:old?.state===state?(old.attempts||0)+1:1}));
+  await e.BACKUPS.put(statusKey,JSON.stringify({...observation,notified,attempts:old?.state===state?(old.attempts||0)+1:1}));
   if(!notified)console.warn(JSON.stringify({event:'staging_readiness_notification_pending',state}));
 }
 export default {
