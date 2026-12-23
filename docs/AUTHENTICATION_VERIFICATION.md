@@ -38,3 +38,18 @@ Authentication-only work continued by owner request while Phase 01 remains open.
 - Actual local HTTP service through isolated Miniflare D1/R2: readiness, assets, catalog, and unauthorized route checks passed.
 - Playwright desktop (1440px) and mobile (390px): page smoke and email registration, verification, authenticator enrollment, recovery codes, account security, sign-out, and disabled SMS passed.
 - No real provider calls, remote migrations, or new staging deployment were performed by these tests. Live provider verification remains pending.
+
+## Staging deployment — 23 December 2026
+
+Authentication release: `032717796299cc67c5bddc2d64512e3ab1083605`.
+
+- Captured a current D1 Time Travel recovery bookmark before the additive migration. Preflight: eight existing migration ledger entries, zero customer/staff accounts or sessions, 48 menu items and zero foreign-key violations.
+- Applied migration 0009 to the isolated staging database. The Studio initially recorded the ledger entry because its default Run action executes only the statement at the cursor; all nine schema statements were then applied in one successful transaction. Verified nine total migrations, four new session columns, four new schema objects, unchanged 48 menu items and zero foreign-key violations.
+- Rebuilt the exact committed source against the staging origin; typecheck, static production build and asset checks passed. Uploaded through the guarded direct Wrangler deployment using a temporary Individual Workers Editor credential scoped to the single staging Worker. Revoked the token after upload and removed its temporary local copy.
+- Live `/api/livez`, `/api/readyz` and `/api/health` returned HTTP 200 with the exact expected release. Database, media and runtime configuration reported healthy. Non-mutating HTTP smoke passed, including catalog, disabled-payment gate, page/assets routing, unauthorized staff rejection and invalid table rejection.
+- Actual deployed desktop authentication page inspected: sign-in and registration tabs, confirm password, disabled registration without a configured email sender and disabled Google button verified. The original public demo returned HTTP 200 and was not modified.
+- Live provider configuration returned email=false, phone=false, Google=false. This is the intended fail-closed state until the dedicated credentials are installed. No live email or Google login, SMS, or payment was attempted.
+- The local 89-check API suite and desktop/mobile authentication browser tests passed before the release was built. The repeat automated live browser smoke attempt was blocked by a missing Chromium binary; the browser download returned HTTP 403. The manual deployed-page inspection is not a substitute for the mobile automation gate.
+- Native CI/CD, scheduled encrypted remote backup/restore, monitoring alert delivery and application rollback drill are still open Phase 01 acceptance items.
+
+Gate decision: **staging authentication code deployed and healthy; live provider activation and full Phase 01 acceptance remain open**. No production deployment or paid service was initiated.
