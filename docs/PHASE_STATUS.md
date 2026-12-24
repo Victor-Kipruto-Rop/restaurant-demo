@@ -1,13 +1,13 @@
 # Implementation phase tracker
 
-Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.1.
+Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.3.
 Current active phase: **01 — Cloudflare infrastructure and delivery pipeline**.
-Last updated: 22 December 2026.
+Last updated: 24 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
-| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Cloudflare access verified; staging D1, private R2 buckets and Worker shell created; eight live migrations verified; scoped Worker credential and runtime secrets configured; GitHub Actions billing lock; native Cloudflare Builds repository connected with builds disabled pending narrow credential; remaining live gates unverified. |
-| 02 | Tenant boundaries, authentication and access | NOT STARTED | Existing verified auth baseline reusable; live provider and tenant gates not passed. |
+| 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Staging application deployed; nine migrations, HTTP smoke, rollback, scheduled readiness and native test-alert delivery verified; owner selected D1 Time Travel and deferred independent encrypted R2 backups; native build CI and repeat automated mobile/desktop verification remain open. |
+| 02 | Tenant boundaries, authentication and access | NOT STARTED | Authentication-only work authorized by roadmap revision 1.2; live provider and tenant gates not passed. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
 | 05 | Waiter and supervisor operations | NOT STARTED | Existing scoped queue reusable. |
@@ -94,3 +94,17 @@ Last updated: 22 December 2026.
 - User/owner approvals as required:
 - Gate decision (PASSED or BLOCKED; reason):
 - Next active phase (only if PASSED):
+
+
+## Continuation — 24 December 2026 (supersedes earlier open-gate observations)
+
+- [x] Staging application release deployed with 9 migrations and verified HTTP readiness, route/asset smoke, disabled payment and receipt delivery gates, and a staged deployment rollback drill. Public demo not modified by the staging deployment.
+- [x] Local regression: 89 authentication checks, 15 email sandbox assertions, 35 runtime API checks and 68 dining checks; infrastructure, migrations, encryption, isolated restore and simulated alert tests passed. Live provider tests are a separate gate.
+- [x] Independent staging readiness Worker deployed, scheduled five-minute probe observed healthy; Cloudflare native incident monitor configured with structured readiness event and unhealthy state filters. Actual test notification delivered. A forced live outage/recovery was not performed.
+- [x] Owner selected built-in D1 Time Travel for interim staging recovery and deferred separate encrypted R2 exports. Live staging Time Travel controls report a seven-day retention window and a current recovery bookmark is available. Earlier isolated disposable D1 restoration drill passed. No live staging restore was performed.
+- [ ] Native automated CI/CD: GitHub billing lock and native Cloudflare Builds credential compatibility remain blockers. Build connection is disabled; no broad token or paid plan authorized.
+- [ ] Repeat automated deployed desktop/mobile browser coverage remains unverified; live HTTP smoke alone is not browser automation.
+- [ ] Dedicated live Google OAuth credential configuration and sign-in remain pending; email delivery previously verified, with end-to-end authentication verification still open. SMS intentionally disabled.
+- [ ] Independent encrypted R2 snapshots and an off-account restore remain deferred prior to production launch; the operations backup cron stays disabled. The absence of separate exports is a known resilience limitation.
+
+**Gate decision:** Phase 01 remains BLOCKED by remaining CI and verification gates; the owner-approved Time Travel staging recovery criterion is met. No later phase unlocked. No paid service activated.

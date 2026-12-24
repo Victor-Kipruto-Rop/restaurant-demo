@@ -1,6 +1,6 @@
 # Ember & Table — Full implementation roadmap
 
-**Revision:** 1.2 (22 December 2026)
+**Revision:** 1.3 (24 December 2026)
 **Scope:** Kenya-first, premium, multi-restaurant digital dining and restaurant operations platform.  
 **Canonical tracker:** [PHASE_STATUS.md](PHASE_STATUS.md)  
 **Baseline:** feature/restaurant-platform, commit 3a96c977fc297e8ae8b64a20af5a823664fabcc2.
@@ -8,6 +8,8 @@
 Revision 1.1: owner approved replacing GitHub Actions with Cloudflare Workers Builds on the free tier; GitHub remains version control. Phase 01 gates, scope, staging isolation and least-privilege restrictions are unchanged. No paid services or broad account access authorized.
 
 Revision 1.2: authentication implementation is authorized to continue while Phase 01's automation, alerting, backup and rollback gates remain open. This is a narrowly limited exception for authentication work in Phase 02, not Phase 01 acceptance or authorization to begin other later-phase features. Initial staging provider priority is email and Google OAuth; SMS must remain disabled until authorized credentials are supplied. See the separate [authentication verification record](AUTHENTICATION_VERIFICATION.md) and [staging release record](STAGING_RELEASE_VERIFICATION.md). All other gates and staging/production separation remain unchanged.
+
+Revision 1.3: on 24 December 2026 the owner explicitly selected built-in Cloudflare D1 Time Travel as the interim staging recovery mechanism and deferred independent encrypted R2 database exports. The staging backup gate is now a verified current Time Travel recovery window and an isolated restore drill; the independent export, owner-controlled recovery key and tested off-account recovery remain deferred requirements before production authorization. No paid service or wider credential scope is authorized. Other Phase 01 acceptance gates are unchanged.
 
 ## 1. Objective and boundaries
 
@@ -57,7 +59,7 @@ Deliverables:
 - [ ] Create separate development, staging and production configuration; provision staging Worker and D1; preserve existing public demo and production data.
 - [ ] Configure D1 binding, migrations, explicit secret inventory, environment validation, HTTPS origin, CI checks, health/readiness, structured redacted logs, and alerting.
 - [ ] Provision media storage foundations (R2) with private defaults and scoped access; separate staging/production resources.
-- [ ] Configure automated backup/export, tested restore, deployment rollback, and basic load/error monitoring. Production provisioning/deployment waits for authorized launch.
+- [ ] Configure automated D1 Time Travel recovery and tested isolated restore, deployment rollback, and basic load/error monitoring. Independent encrypted export is deferred for staging under revision 1.3. Production provisioning/deployment waits for authorized launch.
 - [ ] Deploy staging via Cloudflare Workers Builds using the GitHub feature branch, record URL and exact version; set payments/delivery disabled by default.
 **Acceptance gate:** Fresh and upgraded staging migration verification; valid isolated DB, deployed Worker serving intended routes with static assets, health/readiness checks and live browser smoke checks; CI and backup/restore/rollback demonstrated. Existing public deployment remains unaffected. No provider payment required in this phase.
 **Dependencies:** User's authorized Cloudflare account, staging resources and available browser.
