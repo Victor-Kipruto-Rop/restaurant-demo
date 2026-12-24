@@ -1,49 +1,85 @@
-# Ember & Table — Restaurant Website Demo
+# Ember & Table — Digital restaurant operations
+A premium fictional restaurant platform for Kenya. All customer, table and venue data seeded in D1 is sample data.
 
-A reusable restaurant website concept for potential clients in Kenya. Ember & Table is a fictional brand; its menu, prices, location description, and hours are sample content.
 
-## Run locally
+## Implementation roadmap
 
-Requires Node.js 20.9+ (use the current supported LTS).
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only a passed phase unlocks the next phase.
 
-```bash
-npm install
-npm run dev
-```
+## Screen demos
 
-Open http://localhost:3000.
+These **illustrative screen previews** use the application's cream-and-green visual theme and fictional sample data. They are UI illustrations, not captured browser screenshots or evidence of a live deployment.
 
-```bash
+### Unified sign-in and registration
+![Illustrative preview of the shared authentication page](docs/screens/authentication.jpg)
+
+### QR table menu and customer ordering
+![Illustrative preview of the table menu and selected quantities](docs/screens/table-ordering.jpg)
+
+### Waiter and supervisor order queue
+![Illustrative preview of table tickets and service actions](docs/screens/waiter-queue.jpg)
+
+### Manager dashboard
+![Illustrative preview of restaurant operations and sales metrics](docs/screens/manager-dashboard.jpg)
+
+### Payment, receipt and feedback
+![Illustrative preview of checkout and digital receipt](docs/screens/payment-receipt.jpg)
+
+## Expanded digital menu
+
+48 menu items across breakfast, starters, Kenyan favourites, mains, fresh & light, sides, desserts and drinks. The catalog is shared by QR dine-in and takeaway/delivery ordering, with searchable categories, dietary information, KES prices and manager-controlled availability. Existing dishes retain their original photographs; new dishes have a category treatment until dish-specific photos are supplied. Migration 0008 inserts sample items without overwriting existing managed records.
+
+## Working flow
+1. A manager sets up branches, dining tables and menu items. Each table receives its own random QR token. The manager/supervisor downloads or prints its QR code from **Tables & QR**. Public catalog requests never reveal the tokens.
+2. The customer scans the physical QR and opens /table/?qr=... . The verified branch/table is locked. The customer enters party size, optionally names the guests, selects items, quantities and notes, and sends the order.
+3. The branch's waiter queue refreshes every 15 seconds. A waiter accepts an unassigned order or the supervisor assigns a waiter. A ticket includes the table, guests, items, quantities and notes. Waiters advance the order through accepted, preparing, ready and served. Supervisors oversee their assigned branch. Managers operate across branches, including staff, menu, payments, reporting and reviews. The configured owner login is the initial manager bootstrap.
+4. The customer's order updates every five seconds. Dine-in payment is locked until served. The customer selects a tip and chooses M-Pesa STK Push, hosted card checkout or cash collection. Cash is only marked paid after staff confirm the actual exact amount collected. The server verifies online provider transaction status before marking paid. A successful payment closes the dine-in order and generates a private itemized digital receipt.
+5. The customer can view or print their receipt, opt into delivery to SMS, WhatsApp or email, and leave separate food and service ratings with feedback. Customer accounts provide cross-device order history and loyalty redemption on the main /order/ portal. Staff actions are audited and access is branch- and role-scoped.
+
+## Run & verify
+Node 24. Python 3 is used by the isolated Worker tests to split SQL statements safely.
+```sh
+npm ci
 npm run typecheck
-npm run build
-npm start
+npm run test:platform
+npm run build:platform
+npm run db:local
+cp .dev.vars.example .dev.vars
+# Configure strong LOCAL test ADMIN_PASSWORD and SESSION_SECRET, at least 32 characters.
+npx wrangler dev --config wrangler.development.jsonc --local
 ```
+The integration tests run real Worker handlers against isolated Miniflare D1 databases with simulated provider responses. They never send actual payments or messages.
 
-## Features
+## Cloudflare staging deployment
+Follow the [Phase 01 runbook](docs/PHASE_01_RUNBOOK.md) for complete environment setup, restricted staging D1/R2, CI, resource checks, secrets, backup and rollback procedures. The root Wrangler config is local development only. The staging config is generated from the actual staging resource variables; production is a non-deployable template. No live payment or receipt delivery during Phase 01.
 
-- Responsive landing page, menu category filters, order drawer with quantity controls and KES totals.
-- Booking request form with required fields, time and date validation.
-- WhatsApp order and reservation deep links when a real business number is configured.
-- In demo mode, requests are prepared/copied without sending anything or claiming a reservation was confirmed.
-- Restaurant story, sample gallery photography and a map link to Eldoret (not a real restaurant pin).
+## Payment integrations
+- **PayHero M-Pesa**: configure secret PAYHERO_TOKEN as the Basic token without the Basic prefix; add PAYHERO_CHANNEL_ID and PUBLIC_ORIGIN variables; set PAYMENTS_ENABLED=true only after authorized merchant testing. STK prompts are initiated only for explicit customer consent. A provider callback triggers an authoritative transaction-status verification. Duplicate attempts are blocked; ambiguous requests stay in review.
+- **Card**: Paystack hosted card checkout, Kenya shillings. Set PAYSTACK_SECRET as a secret, PUBLIC_ORIGIN, CARD_PAYMENTS_ENABLED=true, and configure Paystack's webhook to PUBLIC_ORIGIN/api/paystack/webhook. Card details are entered on Paystack, not stored or collected here. Test merchant configuration before live launch.
+- **Cash**: no external provider. Staff must confirm the exact full amount received. An auditable cash receipt is generated just like electronic payments.
+- Scheduled reconciliation checks queued online payments every five minutes. A failed attempt may be retried only after the provider confirms failure. Uncertain payment attempts need staff review. Refunds must still be performed in the merchant dashboard and reconciled by the operator; this platform does not originate refunds.
 
-## Customize
+## Receipt delivery integrations
+Enable RECEIPT_DELIVERY_ENABLED only when the actual merchant providers and recipient consent are configured. The receipt remains viewable/printable even if a delivery provider is unavailable.
+- Email: RESEND_API_KEY secret and verified RECEIPT_FROM_EMAIL sender.
+- SMS: AT_API_KEY secret, AT_USERNAME, optional approved AT_SENDER, AT_SANDBOX=true for sandbox testing.
+- WhatsApp: WA_ACCESS_TOKEN secret, WA_PHONE_ID, WA_GRAPH_VERSION (supported Meta API version), WA_TEMPLATE and WA_TEMPLATE_LANGUAGE. Approve a utility receipt template with three body text variables: receipt number, amount, private receipt URL. The receiver explicitly opts in at checkout.
+The outbox sends a private link after verified payment, records provider acceptance, and marks ambiguous deliveries for staff review instead of repeatedly sending messages. Provider acceptance is not a guarantee of handset delivery. Real provider credentials and approved merchant accounts/templates are not included.
 
-Edit `app/data.ts` to change restaurant branding, dishes, pricing and photographs. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_RESTAURANT_WHATSAPP` to the real restaurant's public international phone number, without + or spaces. Replace the generic location, hours and all sample information before client launch. Rebuild after changing environment variables.
+## Production readiness
+The app includes verified customer accounts (email, phone or Google with MFA), branch-scoped staff, secure order tokens, data-backed dashboards, QR/table operations, rewards, promos, review moderation and reservation table allocation. External merchant integrations require real credentials and an authorized live staging test. The printable receipt is a payment receipt, not a KRA eTIMS tax invoice. Before handling actual customers, supply real business information, privacy and retention policy, account recovery, operational support, and any required tax-invoicing integration. Sample images are for the demonstration; replace them with owned photos.
 
-This is a frontend-only demonstration. No backend, database, payments, staff dashboard, real reservation confirmation or order processing are implemented. Restaurant staff must confirm requests independently. Vercel can deploy this Next.js project directly.
+## Sample photography
+Original sample photos from Unsplash: steak, restaurant interior, salad, cappuccino, chocolate cake and burger. 
 
-## Photography
+## Unified authentication and MFA
+The shared /auth/ page has customer **Sign in** and **Create account** tabs and a staff sign-in selector. Staff accounts are provisioned by a manager; customer registrations do not create staff identities. All authenticated sessions require TOTP MFA; the older login and registration endpoints are disabled. Customers with existing guest orders may continue using their private tracking links.
 
-Sample images from Unsplash (free photo pages or image search); replace with restaurant-owned food and interior photos for commercial deployment.
-
-- [Grilled meat](https://unsplash.com/photos/grilled-meat-on-black-plate-8609vQD3OCA)
-- [Restaurant interior search](https://unsplash.com/s/photos/restaurant-ambience)
-- [Salad](https://unsplash.com/photos/InxkF7cm9cU)
-- [Cappuccino](https://unsplash.com/photos/a-cappuccino-on-a-saucer-on-a-wooden-table-ZipA5UCv9as)
-- [Chocolate cake](https://unsplash.com/photos/a-slice-of-chocolate-cake-with-whipped-cream-and-cherry-6iNHI8joSH0)
-- [Burger and fries](https://unsplash.com/photos/burger-with-lettuce-and-fries-PxJ9zkM2wdA)
-
-## Cloudflare Pages deployment
-
-Import this repository in Cloudflare Pages with production branch `main`, framework preset `Next.js (Static HTML Export)`, build command `npm run build`, and output directory `out`. Pages injects `CF_PAGES=1` to enable the static export. Set `NODE_VERSION` to `24` in the build environment. Locally, verify the export with `CF_PAGES=1 npm run build` and serve `out/` with a static HTTP server. No Workers, backend, secrets or paid service are required for this demo.
+- Login: email address or Kenyan mobile number with a minimum 12-character password. First use of each contact requires verification via a six-digit, ten-minute OTP; codes are hashed, attempt-limited, and rate-limited per contact. Resend becomes available after 60 seconds, replaces the previous code, and never reveals the code to the client.
+- MFA: enroll a standards-compatible authenticator with a QR or setup key, verify the six-digit code, and save eight single-use recovery codes. Authenticator secrets are encrypted using SESSION_SECRET; protect this secret and back it up securely. Rotating it without a migration makes existing MFA secrets unusable. Staff sessions expire after eight hours maximum or 30 minutes idle; customer sessions expire after 30 days maximum or 24 hours idle. Account security lists active devices, recent security activity and unused recovery codes. Users can revoke individual sessions or all other devices using a fresh authenticator code, and sign out the current device immediately.
+- Google: provision OAuth web application credentials with redirect URI `https://<worker-origin>/api/auth/google/callback`. Set AUTH_GOOGLE_ENABLED=true, GOOGLE_CLIENT_ID, encrypted GOOGLE_CLIENT_SECRET and PUBLIC_ORIGIN. The callback origin must match exactly. Google ID tokens are verified server-side (signature, issuer, audience, expiration, nonce, verified email). The authorization flow uses state and PKCE. Existing accounts must link Google explicitly in Account security using a fresh authenticator code and matching verified email; staff Google accounts must be linked before Google sign-in. Google sign-in still requires Ember MFA.
+- Manager bootstrap: set MANAGER_BOOTSTRAP_EMAIL plus ADMIN_PASSWORD and SESSION_SECRET as encrypted Worker configuration, and configure the email provider. The manager signs in using the bootstrap email and password, verifies the email and enrolls MFA. The old username-only owner login is disabled.
+- Staff provisioning: provide an email or phone, an initial strong password, role, and branch when applicable. Only the owner can provision or modify managers. Role/contact changes revoke staff sessions and pending challenges; account and identity provisioning is atomic. Staff verify their own contact and enroll MFA. Managers do not receive staff recovery codes.
+- Verification providers: configure AUTH_EMAIL_ENABLED=true, a dedicated sending-only RESEND_API_KEY and AUTH_EMAIL_FROM on a verified email sender/domain. Email verification is independent of the receipt sender. Google and email are the initial staging priority. SMS remains explicitly disabled using AUTH_SMS_ENABLED=false until separate authorized credentials are available. Providers fail closed if the required settings are absent. Never store real secrets in GitHub. Local tests use isolated mock providers only.
+- Account security: verified contact changes, Google linkage, authenticated password changes, recovery code regeneration and password recovery require a fresh authenticator code or the designated recovery flow. Password resets verify an existing contact and MFA/recovery code and revoke old sessions. No SMS or OTP-only path bypasses MFA. Bootstrap owner password changes are managed via Worker secrets. Lost contact plus lost authenticator and all recovery codes requires operator-assisted identity verification; no automatic bypass.
+- Legacy sessions were revoked by migration 0007. Migration 0009 adds session management IDs, device labels, timestamps and redacted security activity, preserving existing verified sessions and keeping the prior absolute expiry. Existing fictional username-only test accounts have no verified identifier; they must be reprovisioned rather than silently linked. On actual production data, plan a verified account migration before applying.
