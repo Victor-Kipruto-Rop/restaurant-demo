@@ -2,7 +2,7 @@
 // Tenant routing is based ONLY on a configured canonical origin and a verified
 // database identity. A request never supplies a binding name or tenant ID.
 export const DEFAULT_TENANT = 'ember-table';
-export type TenantIdentity = {tenant_id:string;display_name:string;active:number};
+export type TenantIdentity = {tenant_id:string;display_name:string;active:number;scope_kind:string};
 type TenantEntry = {id:string;origin:string;binding:string};
 export type TenantEnvironment = {DB:D1Database;PUBLIC_ORIGIN?:string;APP_ENV?:string;TENANT_REGISTRY?:string;[key:string]:unknown};
 export class TenantError extends Error {
@@ -11,6 +11,7 @@ export class TenantError extends Error {
 const idPattern=/^[a-z][a-z0-9-]{1,47}$/;
 const bindingPattern=/^TENANT_[A-Z][A-Z0-9_]{1,40}_DB$/;
 const credentialKeys=[
+  'AUTH_KEY_ID','AUTH_KEY_CURRENT','AUTH_PREVIOUS_KEY_ID','AUTH_PREVIOUS_KEY','AUTH_PASSKEY_ENABLED',
   'SESSION_SECRET','ADMIN_PASSWORD','MANAGER_BOOTSTRAP_EMAIL',
   'GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','RESEND_API_KEY','RECEIPT_FROM_EMAIL',
   'AUTH_EMAIL_FROM','AUTH_EMAIL_TEST_RECIPIENT','AUTH_EMAIL_ENABLED','AUTH_SMS_ENABLED',
@@ -25,14 +26,19 @@ function origin(value:unknown):string{
   if(u.protocol!=='https:'||u.origin!==value||u.username||u.password)throw new TenantError(503,'Tenant configuration unavailable');
   return u.origin;
 }
+function primary(env:TenantEnvironment):string{
+  const id=env.PRIMARY_TENANT_ID||DEFAULT_TENANT,plane=env.APP_PLANE||'restaurant';
+  if(typeof id!=='string'||!idPattern.test(id)||!['restaurant','platform'].includes(String(plane))||(id==='platform-control')!==(plane==='platform')||(plane==='platform'&&env.TENANT_REGISTRY))throw new TenantError(503,'Tenant configuration unavailable');
+  return id;
+}
 export function tenantEntries(env:TenantEnvironment):TenantEntry[]{
-  if(!env.TENANT_REGISTRY)return [];
+  const root=primary(env);if(!env.TENANT_REGISTRY)return [];
   let raw:unknown;try{raw=JSON.parse(env.TENANT_REGISTRY)}catch{throw new TenantError(503,'Tenant configuration unavailable')}
   if(!Array.isArray(raw)||raw.length>20)throw new TenantError(503,'Tenant configuration unavailable');
   if(raw.length===0)return [];
   if(!env.PUBLIC_ORIGIN)throw new TenantError(503,'Tenant configuration unavailable');
   const canonical=origin(env.PUBLIC_ORIGIN);
-  const ids=new Set([DEFAULT_TENANT]),origins=new Set([canonical]),bindings=new Set(['DB']);
+  const ids=new Set([root,'platform-control']),origins=new Set([canonical]),bindings=new Set(['DB']);
   return raw.map(v=>{
     if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='binding,id,origin'||!idPattern.test(v.id)||!bindingPattern.test(v.binding))throw new TenantError(503,'Tenant configuration unavailable');
     const o=origin(v.origin);
@@ -43,9 +49,9 @@ export function tenantEntries(env:TenantEnvironment):TenantEntry[]{
 async function identity(db:D1Database,expected:string):Promise<TenantIdentity>{
   if(!db||typeof db.prepare!=='function')throw new TenantError(503,'Tenant database unavailable');
   let row:TenantIdentity|null;
-  try{row=await db.prepare('SELECT tenant_id,display_name,active FROM restaurant_tenant WHERE scope=1').first<TenantIdentity>()}
+  try{row=await db.prepare('SELECT tenant_id,display_name,active,scope_kind FROM restaurant_tenant WHERE scope=1').first<TenantIdentity>()}
   catch{throw new TenantError(503,'Tenant database unavailable')}
-  if(!row||row.tenant_id!==expected||row.active!==1)throw new TenantError(503,'Tenant database unavailable');
+  if(!row||row.tenant_id!==expected||row.active!==1||row.scope_kind!==(expected==='platform-control'?'platform':'restaurant'))throw new TenantError(503,'Tenant database unavailable');
   return row;
 }
 function scopedEnv<T extends TenantEnvironment>(env:T,entry?:TenantEntry):T{
@@ -58,7 +64,9 @@ function scopedEnv<T extends TenantEnvironment>(env:T,entry?:TenantEntry):T{
     MEDIA:env[prefix+'MEDIA'],ASSETS:env.ASSETS,
     APP_ENV:env.APP_ENV,RELEASE_SHA:env.RELEASE_SHA,
     PUBLIC_ORIGIN:entry?entry.origin:env.PUBLIC_ORIGIN,
-    TENANT_EXPECTED_ID:entry?entry.id:DEFAULT_TENANT
+    TENANT_EXPECTED_ID:entry?entry.id:primary(env),
+    APP_PLANE:entry?'restaurant':env.APP_PLANE||'restaurant',
+    PLATFORM_ALLOWED_TENANTS:!entry&&env.APP_PLANE==='platform'?env.PLATFORM_ALLOWED_TENANTS:undefined
   };
   for(const key of credentialKeys)scoped[key]=env[prefix+key];
   return scoped as T;
@@ -70,7 +78,7 @@ export function selectTenant<T extends TenantEnvironment>(env:T,request:Request)
   let canonical:string|undefined;
   if(env.PUBLIC_ORIGIN)canonical=origin(env.PUBLIC_ORIGIN);
   else if(!local)throw new TenantError(503,'Tenant configuration unavailable');
-  if(!canonical||requested===canonical)return {env:scopedEnv(env),id:DEFAULT_TENANT};
+  if(!canonical||requested===canonical)return {env:scopedEnv(env),id:primary(env)};
   const entry=entries.find(e=>e.origin===requested);
   if(!entry)throw new TenantError(404,'Restaurant not found');
   const scoped=scopedEnv(env,entry);
@@ -82,7 +90,7 @@ export async function resolveTenant<T extends TenantEnvironment>(env:T,request:R
 }
 export async function scheduledTenants<T extends TenantEnvironment>(env:T):Promise<T[]>{
   const entries=tenantEntries(env);
-  const candidates=[{env:scopedEnv(env),id:DEFAULT_TENANT},...entries.map(entry=>({env:scopedEnv(env,entry),id:entry.id}))];
+  const candidates=[{env:scopedEnv(env),id:primary(env)},...entries.map(entry=>({env:scopedEnv(env,entry),id:entry.id}))];
   const settled=await Promise.allSettled(candidates.map(async c=>{await identity(c.env.DB,c.id);return c.env}));
   if(settled.some(r=>r.status==='rejected'))console.error(JSON.stringify({event:'scheduled_tenant_unavailable'}));
   return settled.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);

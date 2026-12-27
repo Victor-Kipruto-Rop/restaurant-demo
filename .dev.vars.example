@@ -18,3 +18,11 @@ WA_GRAPH_VERSION=
 MANAGER_BOOTSTRAP_EMAIL=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+# WebAuthn is available only on an explicitly configured canonical HTTPS origin.
+AUTH_PASSKEY_ENABLED=false
+# Optional versioned MFA encryption; use 64 hexadecimal characters from a CSPRNG
+# per key, never commit the secret; retain the previous key during migration.
+# AUTH_KEY_ID=
+# AUTH_KEY_CURRENT=
+# AUTH_PREVIOUS_KEY_ID=
+# AUTH_PREVIOUS_KEY=

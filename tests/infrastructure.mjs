@@ -32,7 +32,7 @@ try{
  assert.equal((await get('/api/readyz',503)).checks.database,'unavailable');
  const db=await mf.getD1Database('DB');await db.prepare('CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY,name TEXT UNIQUE)').run();
  for(const s of stmts)await db.prepare(s).run();
- assert.deepEqual(await get('/api/auth/config',200),{email:false,phone:false,google:false});
+ assert.deepEqual(await get('/api/auth/config',200),{email:false,phone:false,google:false,passkey:false});
  const ready=await get('/api/readyz',200);assert.deepEqual(ready.checks,{database:'ok',media:'ok',configuration:'ok'});assert.equal(ready.release,valid.RELEASE_SHA);
  assert.equal((await get('/api/health',200)).ok,true);
  const cat=await get('/api/catalog',200);assert.equal(cat.items.length,48);assert.equal(cat.payments_enabled,false);assert.equal(cat.card_enabled,false);assert.ok(cat.tables.every(x=>!x.qr_token));

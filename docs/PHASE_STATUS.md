@@ -7,7 +7,7 @@ Last updated: 27 December 2026.
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
 | 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Staging application deployed; nine migrations, HTTP smoke, rollback, scheduled readiness and native test-alert delivery verified; owner selected D1 Time Travel and deferred independent encrypted R2 backups; native build CI and repeat automated mobile/desktop verification remain open. |
-| 02 | Tenant boundaries, authentication and access | IN PROGRESS | Tenant partitioning, membership authorization, staff invitations and SQL branch scoping implemented locally; two-tenant test suite and existing regressions passed. Live staging/provider, separate platform-admin, passkey and recovery gates remain open. |
+| 02 | Tenant boundaries, authentication and access | IN PROGRESS | Tenant partitioning, membership, staff invitations, isolated platform-admin, passkeys, assisted recovery and MFA encryption-key migration implemented and tested locally. Live staging/provider, real-device and prior Phase 01 gates remain open. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
 | 05 | Waiter and supervisor operations | NOT STARTED | Existing scoped queue reusable. |
@@ -91,6 +91,10 @@ Last updated: 27 December 2026.
 - [x] Local two-tenant HTTP regression suite: 72 assertions passed, including overlapping business keys and credentials, invitation lifecycle, and suspicious login warnings; simulated delivery only. Existing 207 counted API assertions plus simulated PayHero, infrastructure, 10-migration recovery, production build and real local HTTP smoke passed. Browser automation was not run.
 - [ ] Separate platform administrator security domain, passkeys where supported, operator-assisted recovery, and real external provider acceptance.
 - [ ] Provision a second authorized staging tenant, safely apply migration and deploy the approved release, then repeat live and browser verification. No live deployment or migration performed for Phase 02.
+
+- [x] Extend Phase 02 locally with isolated platform-admin control plane, passkey registration and sign-in plus mandatory MFA, two-operator assisted recovery, MFA encryption-key rotation support, migration 0011, UI and audit. 58 additional HTTP checks pass, including cryptographic passkey verification using a synthetic authenticator. Existing 279 counted HTTP/sandbox checks plus simulated PayHero, local infrastructure/operations, typecheck, static export and native HTTP smoke pass.
+- [x] Owner approved isolated free-tier resources. Created two empty D1 databases for second restaurant and platform control, within the verified free D1 plan limits. No Worker deployments, schema import, separate media or real provider tests claimed at this checkpoint.
+- [ ] Complete independently scoped live staging deployment and fresh/upgrade D1 migrations, real-device passkey and live provider verification, owner/manager recovery approval and security key custody/rotation rehearsal. Google console access and free SMS credentials are still unavailable. Native CI remains blocked; existing public demo unchanged.
 
 **Decision:** Phase 02 is IN PROGRESS, not PASSED. Phase 01 remains BLOCKED; Phase 03 and production release remain locked. See [Phase 02 tenancy design and verification](PHASE_02_TENANCY.md).
 

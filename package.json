@@ -11,9 +11,9 @@
     "dev:platform": "npm run build:platform && wrangler dev --config wrangler.development.jsonc --local",
     "db:local": "wrangler d1 migrations apply restaurant-platform-development --config wrangler.development.jsonc --local",
     "deploy:platform": "npm run deploy:staging",
-    "test:platform": "node tests/auth.mjs && node tests/auth-email-sandbox.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs && node tests/tenancy.mjs",
+    "test:platform": "node tests/auth.mjs && node tests/auth-email-sandbox.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs && node tests/tenancy.mjs && node tests/access-hardening.mjs",
     "deploy:staging": "node scripts/deploy-staging.mjs",
-    "test:phase02": "node tests/tenancy.mjs",
+    "test:phase02": "node tests/tenancy.mjs && node tests/access-hardening.mjs",
     "test:phase01": "node tests/infrastructure.mjs && python3 tests/migration-recovery.py && node tests/backup-crypto.mjs && node tests/operations.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "backup:staging": "node scripts/backup-staging.mjs",
@@ -23,6 +23,8 @@
     "test:local-http": "node tests/local-http.mjs"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "@tailwindcss/postcss": "^4.3.5",
     "lucide-react": "^1.95.0",
     "next": "^16.5.3",
@@ -33,13 +35,14 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "@levischuck/tiny-cbor": "0.2.13",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2",
-    "wrangler": "^4.177.0",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261217.1"
+    "miniflare": "5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

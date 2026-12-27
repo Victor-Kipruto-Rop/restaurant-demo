@@ -33,7 +33,7 @@ async function call(path,body,expected=200,cookie='',ip='127.0.0.1'){const r=awa
 try{
  const db=await mf.getD1Database('DB');for(const sql of statements)await db.prepare(sql).run();
  const pwd='test-passphrase-1234';
- assert.deepEqual((await call('auth/config',undefined)).d,{email:true,phone:true,google:true});
+ assert.deepEqual((await call('auth/config',undefined)).d,{email:true,phone:true,google:true,passkey:false});
  const crossOrigin=await mf.dispatchFetch(origin+'/api/auth/start',{method:'POST',headers:{origin:'https://other.invalid','content-type':'application/json'},body:JSON.stringify({kind:'customer'})});assert.equal(crossOrigin.status,403);
  const malformed=await mf.dispatchFetch(origin+'/api/auth/start',{method:'POST',headers:{origin,'content-type':'application/json'},body:'{'});assert.equal(malformed.status,400);
 
