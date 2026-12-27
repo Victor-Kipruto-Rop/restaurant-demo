@@ -15,7 +15,7 @@ export function createStagingConfig(e=process.env){
  c.observability={...c.observability,issues:{enabled:false}};
  c.d1_databases=[{binding:'DB',database_name:'restaurant-platform-staging',database_id:id,migrations_dir:'migrations'}];
  c.r2_buckets=[{binding:'MEDIA',bucket_name:'restaurant-platform-staging-media'}];
- c.vars={...c.vars,APP_ENV:'staging',RELEASE_SHA:release,PUBLIC_ORIGIN:origin,PAYMENTS_ENABLED:'false',CARD_PAYMENTS_ENABLED:'false',RECEIPT_DELIVERY_ENABLED:'false',PAYHERO_CHANNEL_ID:''};
+ c.vars={...c.vars,APP_ENV:'staging',RELEASE_SHA:release,PUBLIC_ORIGIN:origin,AUTH_PASSKEY_ENABLED:'true',PAYMENTS_ENABLED:'false',CARD_PAYMENTS_ENABLED:'false',RECEIPT_DELIVERY_ENABLED:'false',PAYHERO_CHANNEL_ID:''};
  return c;
 }
 // These resource identifiers were verified in the authorized staging dashboard.

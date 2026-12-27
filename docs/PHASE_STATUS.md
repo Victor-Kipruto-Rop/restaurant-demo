@@ -7,7 +7,7 @@ Last updated: 27 December 2026.
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
 | 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Staging application deployed; nine migrations, HTTP smoke, rollback, scheduled readiness and native test-alert delivery verified; owner selected D1 Time Travel and deferred independent encrypted R2 backups; native build CI and repeat automated mobile/desktop verification remain open. |
-| 02 | Tenant boundaries, authentication and access | IN PROGRESS | Tenant partitioning, membership, staff invitations, isolated platform-admin, passkeys, assisted recovery and MFA encryption-key migration implemented and tested locally. Live staging/provider, real-device and prior Phase 01 gates remain open. |
+| 02 | Tenant boundaries, authentication and access | BLOCKED | Implemented and deployed to three separate staging Workers with 11 migrations each. 337 counted local and 42 live HTTP checks passed; live provider, real-device, key-rotation and Phase 01 gates remain open. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
 | 05 | Waiter and supervisor operations | NOT STARTED | Existing scoped queue reusable. |
@@ -124,3 +124,16 @@ Last updated: 27 December 2026.
 - [ ] Independent encrypted R2 snapshots and an off-account restore remain deferred prior to production launch; the operations backup cron stays disabled. The absence of separate exports is a known resilience limitation.
 
 **Gate decision:** Phase 01 remains BLOCKED by remaining CI and verification gates; the owner-approved Time Travel staging recovery criterion is met. No later phase unlocked. No paid service activated.
+
+
+## Continuation — Phase 02 staging deployment (27 December 2026)
+
+- [x] Local implementation complete for tenant boundaries, scoped membership, invitation/access controls, isolated platform plane, passkeys, assisted recovery and versioned authenticator encryption.
+- [x] Typecheck, static build, 337 counted local HTTP checks, simulated PayHero, infrastructure, operations, all 11 migrations, recovery and native local HTTP smoke passed.
+- [x] Deployed application release `e24920b47d807376f56e080e7c8a9b8c4e8d49c2` to independent Ember & Table, Harvest Table and platform-control staging Workers. Each has 11 verified migrations and no foreign-key errors. Primary upgraded after recording a Time Travel recovery bookmark; two new partitions initialized from fictional seeds. Passkeys enabled at all three origins.
+- [x] 31 live nonmutating HTTP checks, 11 live synthetic HTTP checks (one unpaid isolated Harvest fixture, no real messages/payments), primary smoke, desktop browser sign-in/recovery and restricted platform sign-in verified.
+- [x] All three temporary individually constrained Worker deployment tokens revoked. No paid plan or public demo changes.
+- [ ] Complete real email OTP, recovery, staff invitation and live owner enrollment across environments; fresh temporary Resend key approval/provider setup pending. Google console HTTP 403; no free SMS credentials. Actual provider and physical-device passkey tests, mobile automated browser verification, live assisted recovery and key custody/rotation remain open. Shared static metadata/hero branding and initial control-plane hydration need polish.
+- [ ] Phase 01 native automated CI remains blocked; no broad credential or paid service authorized.
+
+**Gate decision: Phase 02 BLOCKED, Phase 01 BLOCKED, Phase 03 NOT STARTED.** Staging release and implementation are verified to the extent described, not full acceptance. See [Phase 02 staging closeout](PHASE_02_TENANCY.md#staging-closeout--27-december-2026).

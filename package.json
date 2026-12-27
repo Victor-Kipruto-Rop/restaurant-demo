@@ -20,7 +20,9 @@
     "config:staging": "node scripts/check-deploy.mjs",
     "ci:cloudflare": "node scripts/ci-cloudflare.mjs verify",
     "deploy:cloudflare": "node scripts/ci-cloudflare.mjs deploy",
-    "test:local-http": "node tests/local-http.mjs"
+    "test:local-http": "node tests/local-http.mjs",
+    "test:phase02:staging": "node tests/phase02-staging.mjs",
+    "test:phase02:staging:synthetic": "node tests/phase02-staging-mutations.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "14.2.0",
