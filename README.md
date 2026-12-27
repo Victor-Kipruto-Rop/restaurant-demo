@@ -8,6 +8,31 @@ The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canoni
 
 ## Screen demos
 
+### Live staging screenshots
+
+Captured on 27 December 2026 from the deployed isolated staging Workers, not generated mockups. The screenshots contain fictional restaurant data only. The menu cart was previewed without placing an order, and the authenticated dashboard screenshots were captured before removal of the temporary synthetic identities.
+
+#### Restaurant homepage
+![Actual Ember & Table staging homepage](docs/screens/staging-home.jpg)
+
+#### Customer menu and cart
+![Actual Ember & Table staging menu and cart with a selected dish](docs/screens/staging-menu-cart.jpg)
+
+#### Unified authentication
+![Actual Ember & Table staging sign-in with customer and staff entry points](docs/screens/staging-authentication.jpg)
+
+Email and Google are shown disabled when provider credentials are absent. Temporary email delivery was tested separately and the key was revoked.
+
+#### Harvest Table workspace
+![Actual authenticated Harvest Table restaurant operations dashboard](docs/screens/staging-harvest-dashboard.jpg)
+
+#### Isolated platform administration
+![Actual authenticated control plane with both restaurant readiness checks marked ready](docs/screens/staging-platform-control.jpg)
+
+The control plane checks the public identity and readiness endpoints through exact service bindings; it does not access restaurant business databases. See the [staging acceptance record](docs/PHASE_02_TENANCY.md#staging-closeout--27-december-2026).
+
+### Illustrative screen previews
+
 These **illustrative screen previews** use the application's cream-and-green visual theme and fictional sample data. They are UI illustrations, not captured browser screenshots or evidence of a live deployment.
 
 ### Unified sign-in and registration
