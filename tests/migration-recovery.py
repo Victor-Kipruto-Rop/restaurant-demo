@@ -2,7 +2,7 @@
 import sqlite3, tempfile, pathlib, hashlib
 root=pathlib.Path(__file__).resolve().parents[1]
 migrations=sorted((root/'migrations').glob('*.sql'))
-assert len(migrations)==9
+assert len(migrations)==10
 def apply(db, paths):
     for f in paths: db.executescript(f.read_text())
     db.commit()
@@ -36,4 +36,4 @@ with tempfile.TemporaryDirectory() as temp:
     fresh=sqlite3.connect(':memory:');apply(fresh,migrations)
     assert fresh.execute('SELECT COUNT(*) FROM menu_items').fetchone()==(48,)
     assert not fresh.execute('PRAGMA foreign_key_check').fetchall()
-print('PASS: fresh 9 migrations, upgrade preserves custom item price, 48 items, integrity and isolated backup/restore equality. Local SQLite only, not Cloudflare Time Travel.')
+print('PASS: fresh 10 migrations, upgrade preserves custom item price, 48 items, integrity and isolated backup/restore equality. Local SQLite only, not Cloudflare Time Travel.')

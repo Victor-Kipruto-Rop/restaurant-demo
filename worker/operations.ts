@@ -9,7 +9,7 @@ export interface OperationsEnv {
   OPS_ALERT_RECIPIENT?:string;
 }
 const enc=new TextEncoder(),dec=new TextDecoder();
-const tableNames=['audit_events','auth_challenges','auth_identities','auth_security_events','auth_sessions','branches','customer_accounts','customers','d1_migrations','dining_tables','inquiries','loyalty_ledger','menu_items','order_events','order_items','orders','payments','promotions','rate_limits','receipts','recovery_codes','reservations','reviews','settings','staff_accounts'];
+const tableNames=['audit_events','auth_challenges','auth_identities','auth_security_events','auth_sessions','branches','customer_accounts','customers','d1_migrations','dining_tables','inquiries','loyalty_ledger','menu_items','order_events','order_items','orders','payments','promotions','rate_limits','receipts','recovery_codes','reservations','restaurant_tenant','reviews','settings','staff_accounts','staff_invitations','tenant_memberships'];
 const maxRows=1000,maxBytes=2*1024*1024;
 const identifier=(name:string)=>'"'+name.replaceAll('"','""')+'"';
 const sqlValue=(v:unknown):string=>{

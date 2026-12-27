@@ -25,6 +25,7 @@ export function deviceLabel(req:Request){
 }
 async function insertSession(db:D1Database,kind:SessionKind,subject:string,hash:string,req:Request){
  const now=Date.now(),age=sessionLifetime(kind),id=hex(crypto.getRandomValues(new Uint8Array(16)));
+ if(!await db.prepare('SELECT 1 FROM tenant_memberships WHERE kind=? AND subject=? AND active=1').bind(kind,subject).first())throw Error('inactive tenant membership');
  await db.prepare('INSERT INTO auth_sessions(token_hash,subject,kind,expires_at,mfa_verified,session_id,created_at,last_seen_at,device) VALUES(?,?,?,?,1,?,?,?,?)').bind(hash,subject,kind,now+age*1000,id,now,now,deviceLabel(req)).run();
  return age;
 }
@@ -37,13 +38,13 @@ export async function currentSession(db:D1Database,req:Request,kind:SessionKind,
  const now=Date.now(),idle=now-idleLifetime(kind),value=cookie(req,kind+'_session');
  if(/^[a-f0-9]{64}$/.test(value)){
   const tokenHash=await hashToken(value),table=kind==='staff'?'staff_accounts':'customer_accounts';
-  const r=await db.prepare('SELECT a.id,a.username,a.name'+(kind==='staff'?',a.role,a.branch_id':'')+',s.session_id,s.last_seen_at FROM auth_sessions s JOIN '+table+' a ON a.id=s.subject WHERE s.token_hash=? AND s.kind=? AND s.expires_at>? AND s.last_seen_at>? AND s.mfa_verified=1 AND s.session_id IS NOT NULL'+(kind==='staff'?' AND a.active=1':'')).bind(tokenHash,kind,now,idle).first<Actor>();
+  const r=await db.prepare('SELECT a.id,a.username,a.name'+(kind==='staff'?',a.role,a.branch_id':'')+',s.session_id,s.last_seen_at FROM auth_sessions s JOIN '+table+' a ON a.id=s.subject JOIN tenant_memberships m ON m.scope=1 AND m.kind=s.kind AND m.subject=s.subject AND m.active=1 WHERE s.token_hash=? AND s.kind=? AND s.expires_at>? AND s.last_seen_at>? AND s.mfa_verified=1 AND s.session_id IS NOT NULL'+(kind==='staff'?' AND a.active=1 AND m.role=a.role AND m.branch_id IS a.branch_id':' AND m.role=\'customer\'')).bind(tokenHash,kind,now,idle).first<Actor>();
   if(r){const {session_id,last_seen_at,...actor}=r;await touch(db,tokenHash,kind,last_seen_at,now);return {actor,tokenHash,sessionId:session_id,kind}}
  }
  if(kind==='staff'&&secret&&secret.length>=32){
   const token=cookie(req,'restaurant_session');
   if(/^[a-f0-9-]{73}$/.test(token)){
-   const tokenHash=await ownerTokenHash(secret,token),r=await db.prepare("SELECT session_id,last_seen_at FROM auth_sessions WHERE kind='staff' AND subject='owner' AND token_hash=? AND expires_at>? AND last_seen_at>? AND mfa_verified=1 AND session_id IS NOT NULL").bind(tokenHash,now,idle).first<Actor>();
+   const tokenHash=await ownerTokenHash(secret,token),r=await db.prepare("SELECT session_id,last_seen_at FROM auth_sessions WHERE kind='staff' AND subject='owner' AND token_hash=? AND expires_at>? AND last_seen_at>? AND mfa_verified=1 AND session_id IS NOT NULL AND EXISTS(SELECT 1 FROM tenant_memberships m WHERE m.scope=1 AND m.kind='staff' AND m.subject='owner' AND m.role='owner' AND m.active=1)").bind(tokenHash,now,idle).first<Actor>();
    if(r){await touch(db,tokenHash,kind,r.last_seen_at,now);return {actor:{id:'owner',username:'owner',name:'Owner',role:'owner',branch_id:null},tokenHash,sessionId:r.session_id,kind}}
   }
  }

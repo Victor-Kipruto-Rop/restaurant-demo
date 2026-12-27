@@ -1,13 +1,13 @@
 # Implementation phase tracker
 
-Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.3.
-Current active phase: **01 — Cloudflare infrastructure and delivery pipeline**.
-Last updated: 24 December 2026.
+Canonical roadmap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), revision 1.4.
+Current implementation phase: **02 — Tenant boundaries, authentication and access** (owner-approved revision 1.4; Phase 01 remains BLOCKED).
+Last updated: 27 December 2026.
 
 | Phase | Name | Status | Evidence / blocker |
 |---|---|---|---|
 | 01 | Cloudflare infrastructure and delivery pipeline | BLOCKED | Staging application deployed; nine migrations, HTTP smoke, rollback, scheduled readiness and native test-alert delivery verified; owner selected D1 Time Travel and deferred independent encrypted R2 backups; native build CI and repeat automated mobile/desktop verification remain open. |
-| 02 | Tenant boundaries, authentication and access | NOT STARTED | Authentication-only work authorized by roadmap revision 1.2; live provider and tenant gates not passed. |
+| 02 | Tenant boundaries, authentication and access | IN PROGRESS | Tenant partitioning, membership authorization, staff invitations and SQL branch scoping implemented locally; two-tenant test suite and existing regressions passed. Live staging/provider, separate platform-admin, passkey and recovery gates remain open. |
 | 03 | Premium restaurant website and catalog | NOT STARTED | Existing 48-item catalog reusable; 43 new photos missing. |
 | 04 | QR, shared dining sessions and table management | NOT STARTED | Existing table QR and basic order flow reusable. |
 | 05 | Waiter and supervisor operations | NOT STARTED | Existing scoped queue reusable. |
@@ -81,6 +81,18 @@ Last updated: 24 December 2026.
 - [ ] Remaining remote acceptance remains unchanged: verified native build/least-privilege deployment, actual release SHA, live browser/HTTP checks, scheduled encrypted backup/remote restore, monitoring delivery and application rollback drill.
 
 **Decision:** Phase 01 remains BLOCKED by native Builds credential compatibility (and historical GitHub Actions billing lock), pending application deployment, encrypted remote backup/restore, monitoring/alerts, rollback and live verification. Scoped Worker credential storage, runtime secret configuration and isolated Time Travel restore are verified. No Phase 02 work started. Local tests do not satisfy the remote acceptance gate.
+
+## Active Phase 02 log — revision 1.4
+
+- [x] Owner directed Phase 02 to proceed; Phase 01 remains blocked and all acceptance gates remain mandatory.
+- [x] Added migration 0010 for physical tenant identities, ownership scopes, memberships, and single-use staff invitations. Preserved legacy Ember & Table records.
+- [x] Origin-bound routing and separate tenant D1/provider credentials; mismatched, inactive and unknown partitions fail closed. Tenant session membership is enforced server-side.
+- [x] Staff invitation acceptance uses the assigned contact, password chosen by the recipient, one-time OTP and mandatory TOTP. Renewal and revocation invalidate prior challenges. Branch-limited dashboards query only authorized rows.
+- [x] Local two-tenant HTTP regression suite: 72 assertions passed, including overlapping business keys and credentials, invitation lifecycle, and suspicious login warnings; simulated delivery only. Existing 207 counted API assertions plus simulated PayHero, infrastructure, 10-migration recovery, production build and real local HTTP smoke passed. Browser automation was not run.
+- [ ] Separate platform administrator security domain, passkeys where supported, operator-assisted recovery, and real external provider acceptance.
+- [ ] Provision a second authorized staging tenant, safely apply migration and deploy the approved release, then repeat live and browser verification. No live deployment or migration performed for Phase 02.
+
+**Decision:** Phase 02 is IN PROGRESS, not PASSED. Phase 01 remains BLOCKED; Phase 03 and production release remain locked. See [Phase 02 tenancy design and verification](PHASE_02_TENANCY.md).
 
 ## Required closeout record (copy for each phase)
 

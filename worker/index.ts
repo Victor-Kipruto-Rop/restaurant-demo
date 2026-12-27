@@ -3,7 +3,8 @@ import {username,strongPassword,passwordHash,session,currentSession,deleteSessio
 import {authRoute,provisionStaff,normalizeEmail,normalizePhone,type AuthEnv} from './auth';
 import {deliverReceipts,receiptChannels,type ReceiptEnv} from './receipts';
 import {infrastructureHealth,requestLog,type InfrastructureEnv} from './infrastructure';
-interface Env extends ReceiptEnv,AuthEnv,InfrastructureEnv { DB:D1Database; PAYSTACK_SECRET?:string; CARD_PAYMENTS_ENABLED?:string; ASSETS:Fetcher; ADMIN_PASSWORD?:string; SESSION_SECRET?:string; PAYHERO_TOKEN?:string; PAYHERO_CHANNEL_ID?:string; PAYMENTS_ENABLED?:string; PUBLIC_ORIGIN?:string }
+import {resolveTenant,selectTenant,scheduledTenants,TenantError,type TenantEnvironment} from './tenancy';
+interface Env extends ReceiptEnv,AuthEnv,InfrastructureEnv,TenantEnvironment { DB:D1Database; PAYSTACK_SECRET?:string; CARD_PAYMENTS_ENABLED?:string; ASSETS:Fetcher; ADMIN_PASSWORD?:string; SESSION_SECRET?:string; PAYHERO_TOKEN?:string; PAYHERO_CHANNEL_ID?:string; PAYMENTS_ENABLED?:string; PUBLIC_ORIGIN?:string }
 type Row = Record<string,any>;
 class HttpError extends Error {constructor(public status:number,message:string){super(message)}}
 const api='https://backend.payhero.co.ke/api/v2';
@@ -65,6 +66,7 @@ async function route(req:Request,env:Env):Promise<Response>{
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);if(path.startsWith('/api/auth/'))return authRoute(req,env);
  if(method==='GET'&&path==='/api/livez')return infrastructureHealth(env,false);
  if(method==='GET'&&(path==='/api/readyz'||path==='/api/health'))return infrastructureHealth(env,true);
+ if(method==='GET'&&path==='/api/tenant')return json({id:env.TENANT_ID,name:env.TENANT_DISPLAY_NAME});
  if(method==='GET'&&path==='/api/catalog'){
   const data=await Promise.all([rows(env,'SELECT * FROM branches WHERE active=1'),rows(env,'SELECT * FROM menu_items WHERE available=1 ORDER BY special DESC,name'),rows(env,'SELECT id,branch_id,label,seats FROM dining_tables WHERE active=1'),rows(env,'SELECT rating,message,created_at FROM reviews WHERE approved=1 ORDER BY created_at DESC LIMIT 20'),publicSettings(env)]);
   return json({branches:data[0],items:data[1],tables:data[2],reviews:data[3],settings:data[4],payments_enabled:env.PAYMENTS_ENABLED==='true'&&!!env.PAYHERO_TOKEN&&Number(env.PAYHERO_CHANNEL_ID)>0&&!!env.PUBLIC_ORIGIN,card_enabled:env.CARD_PAYMENTS_ENABLED==='true'&&!!env.PAYSTACK_SECRET&&!!env.PUBLIC_ORIGIN,receipt_channels:receiptChannels(env)});
@@ -91,6 +93,41 @@ async function route(req:Request,env:Env):Promise<Response>{
    const actor=await admin(req,env);const role=actor.role;
    const allowed:Record<string,string[]>={owner:['*'],manager:['*'],supervisor:['order-status','serve','cash-settle','assign','reservation-status','tables','inquiry-status','reconcile'],waiter:['order-status','serve','cash-settle','inquiry-status']};
    if(method==='POST'&&!allowed[role]?.includes('*')&&!allowed[role]?.includes(path.split('/').pop()||''))fail(403,'Your role cannot perform this action');
+   if(method==='POST'&&['/api/admin/staff-invite','/api/admin/staff-invite-reissue','/api/admin/staff-invite-revoke'].includes(path)){
+    if(role!=='owner'&&role!=='manager')fail(403,'Staff management permission required');
+    const b=await payload(req),now=Date.now(),expires=now+48*3600000;
+    const raw=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),hash=await digest(raw);
+    let subject:string;
+    if(path==='/api/admin/staff-invite'){
+      const user=username(b.username);if(!user||user==='owner')fail(400,'Invalid staff username');
+      const r=oneOf(b.role,['manager','supervisor','waiter']),branchId=r==='manager'?null:(await branch(env,slug(b.branch_id))).id,name=required(b.name);
+      if(r==='manager'&&role!=='owner')fail(403,'Only the owner can invite managers');
+      const email=normalizeEmail(b.email),mobile=normalizePhone(b.phone);if(!email&&!mobile)fail(400,'Staff email or phone is required');
+      subject=uuid();
+      // A random unknown password and inactive membership prevent any login before acceptance.
+      const locked=await passwordHash(Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''));
+      try{await env.DB.batch([
+        env.DB.prepare('INSERT INTO staff_accounts(id,username,name,password_hash,role,branch_id,active) VALUES(?,?,?,?,?,?,0)').bind(subject,user,name,locked,r,branchId),
+        provisionStaff(env,subject,email,mobile),
+        env.DB.prepare('INSERT INTO staff_invitations(token_hash,subject,issued_by,created_at,expires_at) VALUES(?,?,?,?,?)').bind(hash,subject,actor.id,now,expires)
+      ])}catch{fail(409,'Staff account or contact already in use')}
+    }else{
+      subject=required(b.id,80);
+      const staff=await first(env,"SELECT s.role,s.active,i.mfa_cipher,i.email_verified,i.phone_verified FROM staff_accounts s JOIN auth_identities i ON i.kind='staff' AND i.subject=s.id WHERE s.id=?",subject);
+      if(!staff)fail(404,'Staff account not found');
+      if(staff!.role==='manager'&&role!=='owner')fail(403,'Only the owner can modify manager invitations');
+      if(staff!.active||staff!.mfa_cipher||staff!.email_verified||staff!.phone_verified)fail(409,'Only unaccepted staff invitations can be changed');
+      if(path.endsWith('revoke')){
+        await env.DB.batch([env.DB.prepare('UPDATE staff_invitations SET revoked_at=? WHERE subject=? AND accepted_at IS NULL AND revoked_at IS NULL').bind(now,subject),
+          env.DB.prepare("DELETE FROM auth_challenges WHERE kind='staff' AND subject=?").bind(subject)]);
+        return json({ok:true});
+      }
+      await env.DB.batch([env.DB.prepare('UPDATE staff_invitations SET revoked_at=? WHERE subject=? AND accepted_at IS NULL AND revoked_at IS NULL').bind(now,subject),
+        env.DB.prepare("DELETE FROM auth_challenges WHERE kind='staff' AND subject=?").bind(subject),
+        env.DB.prepare('INSERT INTO staff_invitations(token_hash,subject,issued_by,created_at,expires_at) VALUES(?,?,?,?,?)').bind(hash,subject,actor.id,now,expires)]);
+    }
+    return json({ok:true,invite_url:new URL(req.url).origin+'/auth/?kind=staff#invite='+raw,expires_at:expires},201);
+   }
    if(method==='POST'&&path==='/api/admin/staff'){
     const b=await payload(req),user=username(b.username);if(!user||user==='owner')fail(400,'Invalid staff username');
     const r=oneOf(b.role,['manager','supervisor','waiter']),branchId=r==='manager'?null:(await branch(env,slug(b.branch_id))).id,name=required(b.name);
@@ -100,26 +137,32 @@ async function route(req:Request,env:Env):Promise<Response>{
     if((!old||b.password)&&!strongPassword(b.password))fail(400,'Password must be 12–128 characters');
     const id=old?.id||uuid(),password=b.password?await passwordHash(b.password):null;
     try{
-     if(old)await env.DB.batch([env.DB.prepare('UPDATE staff_accounts SET name=?,role=?,branch_id=?,active=?,password_hash=COALESCE(?,password_hash) WHERE id=?').bind(name,r,branchId,b.active===false?0:1,password,id),provisionStaff(env,id,email,mobile),env.DB.prepare("DELETE FROM auth_sessions WHERE kind='staff' AND subject=?").bind(id),env.DB.prepare("DELETE FROM auth_challenges WHERE kind='staff' AND subject=?").bind(id)]);
+     if(old)await env.DB.batch([env.DB.prepare('UPDATE staff_accounts SET name=?,role=?,branch_id=?,active=?,password_hash=COALESCE(?,password_hash) WHERE id=?').bind(name,r,branchId,b.active===false?0:1,password,id),provisionStaff(env,id,email,mobile),env.DB.prepare("UPDATE staff_invitations SET revoked_at=? WHERE subject=? AND accepted_at IS NULL AND revoked_at IS NULL").bind(Date.now(),id),env.DB.prepare("DELETE FROM auth_sessions WHERE kind='staff' AND subject=?").bind(id),env.DB.prepare("DELETE FROM auth_challenges WHERE kind='staff' AND subject=?").bind(id)]);
      else await env.DB.batch([env.DB.prepare('INSERT INTO staff_accounts(id,username,name,password_hash,role,branch_id,active) VALUES(?,?,?,?,?,?,?)').bind(id,user,name,password,r,branchId,b.active===false?0:1),provisionStaff(env,id,email,mobile)]);
     }catch{fail(409,'Staff account or contact already in use')}
     await securityEvent(env.DB,'staff',id,'staff_access_changed',req);return json({ok:true})
    }
    if(method==='GET'&&path==='/api/admin/dashboard'){
+    // Scope branch queries in SQL before ordering/limiting. A busy unrelated branch
+    // cannot hide the current branch's work or cause private rows to be loaded.
+    if(role==='supervisor'||role==='waiter'){
+      const branchId=actor.branch_id;if(!branchId)fail(403,'Branch membership required');
+      const waiter=role==='waiter';
+      const orderColumns="o.id,o.branch_id,o.table_id,o.mode,o.notes,o.status,o.subtotal,o.discount,o.delivery_fee,o.total,o.payment_status,o.created_at,o.party_size,o.party_names,o.waiter_id,o.served_at,o.tip,o.selected_method,o.cash_requested,(SELECT label FROM dining_tables WHERE id=o.table_id) table_label,(SELECT name FROM staff_accounts WHERE id=o.waiter_id) waiter_name,COALESCE(o.customer_name,c.name) name,(SELECT group_concat(quantity||' × '||name||CASE WHEN customization<>'' THEN ' ('||customization||')' ELSE '' END, '; ') FROM order_items WHERE order_id=o.id) items";
+      const orders=await rows(env,'SELECT '+orderColumns+(waiter?'':',o.address,COALESCE(o.customer_phone,c.phone) phone')+" FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.branch_id=?"+(waiter?" AND (o.waiter_id=? OR (o.waiter_id IS NULL AND o.status='received'))":'')+" ORDER BY o.created_at DESC LIMIT 200",branchId,...(waiter?[actor.id]:[]));
+      const [branches,tables]=await Promise.all([rows(env,'SELECT * FROM branches WHERE id=?',branchId),rows(env,waiter?'SELECT id,branch_id,label,seats,active FROM dining_tables WHERE branch_id=?':'SELECT * FROM dining_tables WHERE branch_id=?',branchId)]);
+      if(waiter)return json({actor,orders,branches,tables});
+      const [reservations,staff,inquiries,payments]=await Promise.all([
+       rows(env,'SELECT id,branch_id,table_id,name,phone,date,time,guests,status,created_at FROM reservations WHERE branch_id=? ORDER BY created_at DESC LIMIT 200',branchId),
+       rows(env,"SELECT id,name,username,role,branch_id,active FROM staff_accounts WHERE branch_id=? AND role='waiter' AND active=1",branchId),
+       rows(env,'SELECT * FROM inquiries WHERE branch_id=? ORDER BY created_at DESC LIMIT 200',branchId),
+       rows(env,'SELECT p.id,p.order_id,p.amount,p.status,p.receipt,p.provider_reference,p.method,p.created_at FROM payments p JOIN orders o ON o.id=p.order_id WHERE o.branch_id=? ORDER BY p.created_at DESC LIMIT 200',branchId)
+      ]);
+      return json({actor,orders,branches,tables,reservations,staff,inquiries,payments});
+    }
     const data=await Promise.all([rows(env,"SELECT o.id,o.branch_id,o.table_id,o.mode,o.address,o.notes,o.status,o.subtotal,o.discount,o.delivery_fee,o.total,o.payment_status,o.created_at,o.party_size,o.party_names,o.waiter_id,o.served_at,o.tip,o.selected_method,o.cash_requested,(SELECT label FROM dining_tables WHERE id=o.table_id) table_label,(SELECT name FROM staff_accounts WHERE id=o.waiter_id) waiter_name,COALESCE(o.customer_name,c.name) name,COALESCE(o.customer_phone,c.phone) phone,(SELECT group_concat(quantity||' × '||name||CASE WHEN customization<>'' THEN ' ('||customization||')' ELSE '' END, '; ') FROM order_items WHERE order_id=o.id) items FROM orders o JOIN customers c ON c.id=o.customer_id ORDER BY o.created_at DESC LIMIT 200"),rows(env,'SELECT id,branch_id,table_id,name,phone,date,time,guests,status,created_at FROM reservations ORDER BY created_at DESC LIMIT 200'),rows(env,'SELECT * FROM menu_items ORDER BY name'),rows(env,'SELECT * FROM branches'),rows(env,'SELECT * FROM dining_tables'),rows(env,'SELECT * FROM promotions'),rows(env,'SELECT id,order_id,amount,status,receipt,provider_reference,method,created_at FROM payments ORDER BY created_at DESC LIMIT 200'),rows(env,"SELECT c.id,c.name,c.phone,COUNT(o.id) orders,COALESCE(SUM(CASE WHEN o.payment_status='paid' AND o.status='completed' THEN CAST(o.total/100 AS INTEGER) ELSE 0 END),0) points FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id ORDER BY orders DESC LIMIT 200"),rows(env,'SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 200'),rows(env,'SELECT * FROM reviews ORDER BY created_at DESC LIMIT 200'),publicSettings(env),rows(env,"SELECT COUNT(*) orders,COALESCE(SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END),0) paid_revenue,SUM(CASE WHEN status='received' THEN 1 ELSE 0 END) new_orders FROM orders"),rows(env,"SELECT i.name,SUM(i.quantity) quantity FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status='completed' GROUP BY i.name ORDER BY quantity DESC LIMIT 10")]);
     const [orders,reservations,items,branches,tables,promotions,payments,customers,inquiries,reviews,settings,metrics,popular]=data;const result:Row={orders,reservations,items,branches,tables,promotions,payments,customers,inquiries,reviews,settings,metrics:(metrics as Row[])[0],popular,actor,series:await rows(env,"SELECT substr(created_at,1,10) date,COUNT(*) orders,COALESCE(SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END),0) revenue FROM orders WHERE created_at>=datetime('now','-30 days') GROUP BY date ORDER BY date")};
-    if(role==='owner'||role==='manager'){result.staff=await rows(env,"SELECT s.id,s.username,s.name,s.role,s.branch_id,s.active,s.created_at,i.email,i.phone,i.email_verified,i.phone_verified,CASE WHEN i.mfa_cipher IS NULL THEN 0 ELSE 1 END mfa_enabled FROM staff_accounts s LEFT JOIN auth_identities i ON i.kind='staff' AND i.subject=s.id");result.audit=await rows(env,'SELECT * FROM audit_events ORDER BY created_at DESC LIMIT 200')}
-    if(role==='supervisor'||role==='waiter'){
-      const valid=actor.branch_id;
-      result.orders=result.orders.filter((o:Row)=>o.branch_id===valid&&(role!=='waiter'||o.waiter_id===actor.id||(!o.waiter_id&&o.status==='received')));
-      result.reservations=result.reservations.filter((r:Row)=>r.branch_id===valid);
-      result.tables=result.tables.filter((t:Row)=>t.branch_id===valid);result.branches=result.branches.filter((b:Row)=>b.id===valid);
-      result.payments=result.payments.filter((p:Row)=>result.orders.some((o:Row)=>o.id===p.order_id));
-      result.inquiries=result.inquiries.filter((i:Row)=>i.branch_id===valid);
-      result.staff=await rows(env,"SELECT id,name,username,role,branch_id,active FROM staff_accounts WHERE branch_id=? AND role='waiter' AND active=1",valid);
-      const keys=role==='waiter'?['actor','orders','branches','tables']:['actor','orders','reservations','tables','branches','staff','inquiries','payments'];for(const k of Object.keys(result))if(!keys.includes(k))delete result[k];
-      if(role==='waiter'){result.tables=result.tables.map(({qr_token,...rest}:Row)=>rest);result.orders=result.orders.map(({phone,address,...rest}:Row)=>rest)}
-    }
+    if(role==='owner'||role==='manager'){result.staff=await rows(env,"SELECT s.id,s.username,s.name,s.role,s.branch_id,s.active,s.created_at,i.email,i.phone,i.email_verified,i.phone_verified,CASE WHEN i.mfa_cipher IS NULL THEN 0 ELSE 1 END mfa_enabled,(SELECT MAX(expires_at) FROM staff_invitations v WHERE v.subject=s.id AND v.accepted_at IS NULL AND v.revoked_at IS NULL) invite_expires_at FROM staff_accounts s LEFT JOIN auth_identities i ON i.kind='staff' AND i.subject=s.id");result.audit=await rows(env,'SELECT * FROM audit_events ORDER BY created_at DESC LIMIT 200')}
     if(['owner','manager'].includes(role)){result.receipts=await rows(env,'SELECT id,order_id,number,amount,tip,method,channel,delivery_status,created_at FROM receipts ORDER BY created_at DESC LIMIT 200');result.service_metrics=(await first(env,"SELECT COALESCE(SUM(CASE WHEN payment_status='paid' THEN tip ELSE 0 END),0) tips,COUNT(CASE WHEN served_at IS NOT NULL THEN 1 END) served,ROUND(AVG(CASE WHEN served_at IS NOT NULL THEN (julianday(served_at)-julianday(created_at))*1440 END),1) avg_service_minutes FROM orders"))}
     return json(result);
    }
@@ -193,4 +236,19 @@ async function route(req:Request,env:Env):Promise<Response>{
 }
 const application={async scheduled(_event:ScheduledController,env:Env,ctx:ExecutionContext){ctx.waitUntil((async()=>{const pending=await rows(env,"SELECT * FROM payments WHERE status IN ('queued','review') AND provider_reference IS NOT NULL ORDER BY last_checked_at LIMIT 30");for(let i=0;i<pending.length;i+=5)await Promise.allSettled(pending.slice(i,i+5).map(p=>verifyPayment(env,p)));await run(env,"DELETE FROM auth_sessions WHERE expires_at<?",Date.now());await run(env,'DELETE FROM auth_challenges WHERE expires_at<?',Date.now());await deliverReceipts(env)})().catch(()=>{console.error(JSON.stringify({event:'scheduled_failure',environment:env.APP_ENV||'test'}));throw Error('Scheduled job failed')}))},async fetch(req:Request,env:Env,ctx:ExecutionContext){try{const result=await route(req,env);const path=new URL(req.url).pathname;if(req.method==='POST'&&path.startsWith('/api/admin/')&&!['/api/admin/login','/api/admin/logout'].includes(path)&&result.ok){const actor=await admin(req,env);try{await run(env,'INSERT INTO audit_events(id,actor,role,action) VALUES(?,?,?,?)',uuid(),actor.username,actor.role,path.split('/').pop())}catch{console.error('Audit write failed')}}if(result.ok&&(path.includes('/payment')||path.includes('/callback/')||path==='/api/paystack/webhook'||path==='/api/admin/cash-settle'||path==='/api/admin/reconcile'||path.startsWith('/api/orders/')))ctx.waitUntil(deliverReceipts(env));return result}catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);console.error('Unexpected API error',e instanceof Error?e.name:'unknown');return json({error:'Service temporarily unavailable'},503)}}};
 
-export default {scheduled:application.scheduled,async fetch(req:Request,env:Env,ctx:ExecutionContext){const started=Date.now();const response=await application.fetch(req,env,ctx);requestLog(env,req,response,started);return response}};
+export default {
+ async scheduled(event:ScheduledController,env:Env,ctx:ExecutionContext){
+   ctx.waitUntil((async()=>{const tenants=await scheduledTenants(env);for(const tenantEnv of tenants)await application.scheduled(event,tenantEnv,ctx)})())
+ },
+ async fetch(req:Request,env:Env,ctx:ExecutionContext){
+   const started=Date.now();let response:Response;
+   try{
+     const path=new URL(req.url).pathname;
+     // Health may report a missing or misbound schema, but never serves tenant data.
+     const scoped=path==='/api/livez'||path==='/api/readyz'||path==='/api/health'
+       ?selectTenant(env,req).env:(await resolveTenant(env,req)).env;
+     response=await application.fetch(req,scoped,ctx);
+   }catch(err){response=err instanceof TenantError?json({error:err.message},err.status):json({error:'Restaurant unavailable'},503)}
+   requestLog(env,req,response,started);return response;
+ }
+};
