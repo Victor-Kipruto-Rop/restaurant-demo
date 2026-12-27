@@ -1,4 +1,5 @@
 /// <reference types="@cloudflare/workers-types" />
+import {readinessEmail} from './email-templates';
 // Independent, staging-only scheduled worker. No public management endpoint.
 export interface OperationsEnv {
   DB:D1Database;
@@ -76,7 +77,7 @@ const statusKey='ops-state/readiness.json';
 async function alert(e:OperationsEnv,state:Status['state'],time:number){
   const to=e.OPS_ALERT_RECIPIENT;
   if(!e.RESEND_API_KEY||!to||!/^\S+@\S+\.\S+$/.test(to))return false;
-  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+e.RESEND_API_KEY,'content-type':'application/json','idempotency-key':'staging-readiness-'+state+'-'+Math.floor(time/300000)},body:JSON.stringify({from:'onboarding@resend.dev',to:[to],subject:'Restaurant staging readiness: '+state,text:'The isolated staging readiness monitor reports '+state+'. Inspect the staging Worker logs and health endpoint.'}),signal:AbortSignal.timeout(10000)});
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+e.RESEND_API_KEY,'content-type':'application/json','idempotency-key':'staging-readiness-'+state+'-'+Math.floor(time/300000)},body:JSON.stringify({from:'onboarding@resend.dev',to:[to],...readinessEmail(state)}),signal:AbortSignal.timeout(10000)});
   return r.ok;
 }
 export async function monitor(e:OperationsEnv,time:number){

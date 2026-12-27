@@ -66,7 +66,9 @@ function scopedEnv<T extends TenantEnvironment>(env:T,entry?:TenantEntry):T{
     PUBLIC_ORIGIN:entry?entry.origin:env.PUBLIC_ORIGIN,
     TENANT_EXPECTED_ID:entry?entry.id:primary(env),
     APP_PLANE:entry?'restaurant':env.APP_PLANE||'restaurant',
-    PLATFORM_ALLOWED_TENANTS:!entry&&env.APP_PLANE==='platform'?env.PLATFORM_ALLOWED_TENANTS:undefined
+    PLATFORM_ALLOWED_TENANTS:!entry&&env.APP_PLANE==='platform'?env.PLATFORM_ALLOWED_TENANTS:undefined,
+    PLATFORM_HEALTH_EMBER:!entry&&env.APP_PLANE==='platform'?env.PLATFORM_HEALTH_EMBER:undefined,
+    PLATFORM_HEALTH_HARVEST:!entry&&env.APP_PLANE==='platform'?env.PLATFORM_HEALTH_HARVEST:undefined
   };
   for(const key of credentialKeys)scoped[key]=env[prefix+key];
   return scoped as T;

@@ -11,7 +11,7 @@
     "dev:platform": "npm run build:platform && wrangler dev --config wrangler.development.jsonc --local",
     "db:local": "wrangler d1 migrations apply restaurant-platform-development --config wrangler.development.jsonc --local",
     "deploy:platform": "npm run deploy:staging",
-    "test:platform": "node tests/auth.mjs && node tests/auth-email-sandbox.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs && node tests/tenancy.mjs && node tests/access-hardening.mjs",
+    "test:platform": "node tests/auth.mjs && node tests/auth-email-sandbox.mjs && node tests/runtime.mjs && node tests/payhero.mjs && node tests/dining.mjs && node tests/tenancy.mjs && node tests/access-hardening.mjs && npm run test:email-templates",
     "deploy:staging": "node scripts/deploy-staging.mjs",
     "test:phase02": "node tests/tenancy.mjs && node tests/access-hardening.mjs",
     "test:phase01": "node tests/infrastructure.mjs && python3 tests/migration-recovery.py && node tests/backup-crypto.mjs && node tests/operations.mjs",
@@ -22,7 +22,8 @@
     "deploy:cloudflare": "node scripts/ci-cloudflare.mjs deploy",
     "test:local-http": "node tests/local-http.mjs",
     "test:phase02:staging": "node tests/phase02-staging.mjs",
-    "test:phase02:staging:synthetic": "node tests/phase02-staging-mutations.mjs"
+    "test:phase02:staging:synthetic": "node tests/phase02-staging-mutations.mjs",
+    "test:email-templates": "node tests/email-templates.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "14.2.0",

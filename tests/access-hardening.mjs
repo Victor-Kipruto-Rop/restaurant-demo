@@ -18,8 +18,9 @@ print(json.dumps(r))`],{encoding:'utf8'}));
 const origin='https://access-test.workers.dev',control='https://control-test.workers.dev',secret='test-only-primary-session-secret-123',controlSecret='control-only-fixture-secret-123456';
 const inbox=new Map(),provider=async r=>{const u=new URL(r.url);if(u.hostname==='api.resend.com'){const b=await r.json();inbox.set(b.to[0],b.text.match(/\b\d{6}\b/)[0]);return Response.json({id:'simulated'})}if(u.origin===origin&&u.pathname==='/api/tenant')return Response.json({id:'ember-table',name:'Test'});if(u.origin===origin&&u.pathname==='/api/readyz')return Response.json({ok:true});throw Error('unexpected outbound')};
 const settings={SESSION_SECRET:secret,ADMIN_PASSWORD:'test-owner-passphrase-2026',MANAGER_BOOTSTRAP_EMAIL:'owner@example.test',PUBLIC_ORIGIN:origin,RESEND_API_KEY:'simulated',AUTH_EMAIL_FROM:'sender@example.test',AUTH_EMAIL_ENABLED:'true',AUTH_PASSKEY_ENABLED:'true',AUTH_KEY_ID:'new',AUTH_KEY_CURRENT:'a1'.repeat(32),AUTH_PREVIOUS_KEY_ID:'old',AUTH_PREVIOUS_KEY:'b2'.repeat(32)};
-function runtime(bindings,db){return new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle,compatibilityDate:'2026-12-22',d1Databases:{DB:db},bindings,outboundService:provider}))}
-const mf=runtime(settings,'access'),cp=runtime({...settings,SESSION_SECRET:controlSecret,PUBLIC_ORIGIN:control,PRIMARY_TENANT_ID:'platform-control',APP_PLANE:'platform',PLATFORM_ALLOWED_TENANTS:JSON.stringify([{id:'ember-table',origin}])},'control');
+const probeRequests=[];
+function runtime(bindings,db){return new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle,compatibilityDate:'2026-12-22',d1Databases:{DB:db},bindings,outboundService:provider,...(db==='control'?{serviceBindings:{PLATFORM_HEALTH_EMBER:async r=>{probeRequests.push(new URL(r.url).pathname);assert.equal(r.method,'GET');assert.equal(r.headers.get('cookie'),null);assert.equal(r.headers.get('authorization'),null);return provider(r)}}}: {})}))}
+const mf=runtime(settings,'access'),cp=runtime({...settings,SESSION_SECRET:controlSecret,PUBLIC_ORIGIN:control,PRIMARY_TENANT_ID:'platform-control',APP_PLANE:'platform',APP_ENV:'staging',PLATFORM_ALLOWED_TENANTS:JSON.stringify([{id:'ember-table',origin,binding:'PLATFORM_HEALTH_EMBER'}])},'control');
 const db=await mf.getD1Database('DB'),pdb=await cp.getD1Database('DB');let checks=0;
 async function call(path,b,status=200,cookie='',plane=false){const base=plane?control:origin;const r=await (plane?cp:mf).dispatchFetch(base+'/api/'+path,{method:b===undefined?'GET':'POST',headers:{origin:base,'content-type':'application/json',...(cookie?{cookie}:{})},...(b===undefined?{}:{body:JSON.stringify(b)})});const d=await r.json();assert.equal(r.status,status,path+' '+JSON.stringify(d));checks++;return {d,cookies:r.headers.getSetCookie().map(v=>v.split(';')[0])}}
 const pending=r=>r.cookies.find(x=>x.startsWith('ember_pending='));
@@ -44,7 +45,7 @@ try{
  await call('platform/overview',undefined,401,tenantOwnerCookie,true);
  assert.equal((await call('platform/overview',undefined,200,owner.cookie,true)).d.tenants.length,1);
  await call('platform/verify',{id:'https://evil.example'},404,owner.cookie,true);
- assert.equal((await call('platform/verify',{id:'ember-table'},200,owner.cookie,true)).d.status,'ready');
+ assert.equal((await call('platform/verify',{id:'ember-table'},200,owner.cookie,true)).d.status,'ready');assert.deepEqual(probeRequests.sort(),['/api/readyz','/api/tenant']);
  await call('platform/verify',{id:'ember-table'},429,owner.cookie,true);
  assert.ok((await call('platform/overview',undefined,200,owner.cookie,true)).d.events.some(e=>e.action==='verify'));
  await call('admin/dashboard',undefined,401,owner.cookie);

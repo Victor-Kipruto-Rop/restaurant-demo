@@ -1,4 +1,5 @@
 /// <reference types="@cloudflare/workers-types" />
+import {receiptEmail} from './email-templates';
 export interface ReceiptEnv {
  DB:D1Database; PUBLIC_ORIGIN?:string; RECEIPT_DELIVERY_ENABLED?:string;
  RESEND_API_KEY?:string; RECEIPT_FROM_EMAIL?:string;
@@ -19,7 +20,7 @@ export async function deliverReceipts(env:ReceiptEnv){
    const url=origin.origin+'/receipt/#id='+encodeURIComponent(r.id)+'&token='+encodeURIComponent(r.access_token);
    const message=r.brand+' receipt '+r.number+' | Paid KSh '+r.amount+' | '+url;let providerId='';
    if(r.channel==='email'){
-    const resp=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'receipt-'+r.id},body:JSON.stringify({from:env.RECEIPT_FROM_EMAIL,to:[r.destination],subject:r.brand+' — receipt '+r.number,text:message}),signal:AbortSignal.timeout(12000)});
+    const resp=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'receipt-'+r.id},body:JSON.stringify({from:env.RECEIPT_FROM_EMAIL,to:[r.destination],...receiptEmail(r.brand,r.number,r.amount,url)}),signal:AbortSignal.timeout(12000)});
     const j=await resp.json() as Row;if(!resp.ok||!j.id)throw Error('Email provider did not accept');providerId=j.id
    }else if(r.channel==='sms'){
     const form=new URLSearchParams({username:env.AT_USERNAME!,to:r.destination,message});if(env.AT_SENDER)form.set('from',env.AT_SENDER);
