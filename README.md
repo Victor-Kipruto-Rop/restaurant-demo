@@ -4,7 +4,7 @@ A premium fictional restaurant platform for Kenya. All customer, table and venue
 
 ## Implementation roadmap
 
-The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only a passed phase unlocks the next phase.
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only a passed phase unlocks the next phase. See the [current Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) for the latest verified results and remaining mandatory gates.
 
 ## Screen demos
 
