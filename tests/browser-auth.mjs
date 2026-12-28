@@ -12,7 +12,7 @@ function authenticator(secret){
 // Real browser + local HTTP + isolated database. Only the email delivery transport is simulated.
 export async function verifyAuthBrowser(origin,verification){
  assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.LOCAL_CHROMIUM_EXECUTABLE?{executablePath:process.env.LOCAL_CHROMIUM_EXECUTABLE,args:["--disable-dev-shm-usage","--no-sandbox"]}:{})});
  try{
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
    const context=await browser.newContext({viewport});const page=await context.newPage();const errors=[];

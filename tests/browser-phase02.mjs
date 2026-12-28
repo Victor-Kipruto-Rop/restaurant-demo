@@ -13,7 +13,7 @@ const profiles=[{name:'desktop',viewport:{width:1440,height:900}},{name:'mobile'
 export async function verifyPhase02Browser(origin){
  const local=/^http:\/\/127\.0\.0\.1:\d+$/.test(origin);
  assert.ok(local||stageTargets.has(origin),'Phase 02 browser tests are staging/local only');
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.LOCAL_CHROMIUM_EXECUTABLE?{executablePath:process.env.LOCAL_CHROMIUM_EXECUTABLE,args:["--disable-dev-shm-usage","--no-sandbox"]}:{})});
  try{
   for(const profile of profiles){
    const {name,...contextOptions}=profile;
@@ -38,7 +38,7 @@ export async function verifyPhase02Browser(origin){
      await go('/auth/?mode=register&kind=customer');await visible('heading','Platform administrator sign in');
      assert.equal(await page.getByRole('tab',{name:'Create account',exact:true}).count(),0);
      assert.equal(await page.getByRole('button',{name:'Continue with Google',exact:true}).count(),0);await layout('platform sign in');
-     await go('/platform/');await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').innerText(),/sign.in|required/i);await visible('link','Administrator sign in');await layout('platform restriction');
+     await go('/platform/');await page.getByRole('alert').filter({hasText:/sign.in|required/i}).waitFor();assert.match(await page.getByRole('alert').filter({hasText:/sign.in|required/i}).innerText(),/sign.in|required/i);await visible('link','Administrator sign in');await layout('platform restriction');
     }else{
      await go('/auth/');await visible('heading','Welcome back');assert.match(await page.title(),new RegExp(tenant.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
      assert.equal(await page.getByRole('button',{name:'Continue with Google',exact:true}).isEnabled(),config.google);await layout('customer sign in');
@@ -51,8 +51,8 @@ export async function verifyPhase02Browser(origin){
      // client-side form. It is never submitted and must be removed from the URL.
      await go('/auth/?kind=staff#invite='+'0'.repeat(64));await visible('heading','Accept staff invitation');assert.equal(new URL(page.url()).hash,'');await page.getByLabel('Confirm password',{exact:true}).waitFor();await layout('invitation form');
      await go('/recovery/');await visible('heading','Assisted account recovery');await page.getByText(/24-hour waiting period/).waitFor();await page.getByRole('checkbox',{name:'I have an approved recovery request'}).check();await page.getByLabel('Recovery reference',{exact:true}).waitFor();await layout('assisted recovery');
-     await go('/recovery/operators/');await visible('heading','Recovery requests');await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').innerText(),/Recovery operator access required/i);await visible('link','Staff sign in');assert.equal(await page.getByText('No active recovery requests.',{exact:true}).count(),0);assert.equal(await page.getByLabel('Fresh authenticator code',{exact:true}).count(),0);await layout('operator access denial');
-     await go('/platform/');await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').innerText(),/not the platform administration origin/);
+     await go('/recovery/operators/');await visible('heading','Recovery requests');await page.getByText(/Recovery operator access required/i).waitFor({state:'visible'});assert.match(await page.getByRole('alert').filter({hasText:/Recovery operator access required/i}).innerText(),/Recovery operator access required/i);await visible('link','Staff sign in');assert.equal(await page.getByText('No active recovery requests.',{exact:true}).count(),0);assert.equal(await page.getByLabel('Fresh authenticator code',{exact:true}).count(),0);await layout('operator access denial');
+     await go('/platform/');await page.getByText(/not the platform administration origin/).waitFor({state:'visible'});assert.match(await page.getByRole('alert').filter({hasText:/not the platform administration origin/}).innerText(),/not the platform administration origin/);
     }
     assert.deepEqual(unexpected,[],'Unexpected outbound or mutating requests');assert.deepEqual(errors,[],'Browser JavaScript exceptions');
     console.log(`PASS: ${name} Phase 02 browser — ${tenant.id}, provider gates, role separation, recovery and no horizontal overflow on checked pages; no account or provider actions.`);

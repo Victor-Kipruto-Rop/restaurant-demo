@@ -8,3 +8,8 @@
 @media(max-width:900px){.p-cart{position:static}.p-tools{flex-wrap:wrap}.p-image{height:175px}.p-header nav{padding-bottom:2px}.p-banner{min-height:220px;padding:30px}}
 @media(max-width:700px){.p-banner{min-height:270px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:27px 22px;border-radius:15px}.p-banner h1{font-size:45px}.p-branch{min-width:unset}.p-account-grid{grid-template-columns:1fr}.p-account-card{padding:28px}.p-menu-grid{gap:10px}.p-image{height:145px}.p-card-body{padding:12px}.p-mobile-cart{position:fixed;z-index:25;bottom:12px;left:4%;right:4%;background:#263e30;color:white;border-radius:13px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 35px #0003;padding:15px;font-size:13px;font-weight:600}.p-mobile-cart span{flex:1}.p-main{padding-bottom:100px}#basket{scroll-margin-top:145px}.p-account-link{font-size:12px}.p-timeline small{font-size:9px}}
 @media print{.p-header,.p-banner,.p-footer,.p-mobile-cart,.p-track button,.p-track form,.p-timeline,.p-request,.p-form-card>.p-section-head{display:none!important}.p-main{padding:0}.p-card{box-shadow:none;border:0}.p-track{border:0}}
+@media(max-width:700px){
+ .p-menu-grid:has(> :only-child){grid-template-columns:minmax(0,1fr)}
+ .p-dish button,.p-dish select,.p-dish summary{scroll-margin-top:140px;scroll-margin-bottom:92px}
+ .p-dish:only-child .p-image{height:220px}
+}

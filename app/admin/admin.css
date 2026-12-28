@@ -5,3 +5,22 @@
 .a-service-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.a-service-head h2{font:34px/1.1 Georgia,serif;letter-spacing:-1px}.a-service-head p{font-size:13px;color:#7a8478;margin-top:5px}.a-live{display:flex;align-items:center;gap:8px;font-size:12px;color:#315d3c;background:#e3ebdf;border-radius:30px;padding:9px 13px;white-space:nowrap}.a-live i{width:8px;height:8px;background:#42a260;border-radius:50%;box-shadow:0 0 0 4px #b7dabd}.a-service-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.a-service-stats>div{padding:18px;display:grid;gap:8px}.a-service-stats small{font-size:12px;color:#758073}.a-service-stats b{font-size:27px;color:#233b2e}.a-ticket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:15px}.a-ticket{padding:19px;display:flex;flex-direction:column;gap:12px}.a-ticket-head{display:flex;justify-content:space-between;align-items:start;gap:10px}.a-ticket-head h3{font:30px Georgia,serif;margin:4px 0}.a-ticket-head .p-kicker{color:#987b51}.a-ticket-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#667567}.a-ticket-meta span{display:flex;gap:4px;align-items:center}.a-party-names{font-size:12px;border:1px solid #e4e3da;background:#f5f5ee;padding:8px;border-radius:8px}.a-ticket-items{border:1px solid #e8e6dc;border-radius:10px;padding:12px;background:#f9f9f4;display:grid;gap:10px;font-size:13px}.a-ticket-items div{display:flex;gap:9px;align-items:center}.a-ticket-items svg{color:#977849;flex-shrink:0}.a-ticket-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e7e6dc;padding-top:12px;font-size:12px}.a-ticket-total b{font-size:20px;color:#263e30}.a-ticket-actions{display:grid;gap:8px;margin-top:auto}.a-ticket-actions .p-primary{justify-content:space-between}.a-assign{display:grid;gap:6px;font-size:11px}.a-assign select{border:1px solid #dedfd4;padding:9px;border-radius:8px;background:white}.cash-ticket{border:2px solid #b49060}.a-cash{background:#8d6b35;border-color:#8d6b35}
 @media(max-width:700px){.a-service-stats{grid-template-columns:repeat(2,1fr)}.a-ticket-grid{grid-template-columns:1fr}.a-service-head h2{font-size:27px}.a-service-head p{font-size:12px}.a-service-stats b{font-size:22px}}
 @media print{.a-sidebar,.a-top,.a-toolbar,.a-actions,.a-qr button,.a-qr a,.a-box,.a-main>.p-section-head{display:none!important}.a-shell{display:block;background:white}.a-main{display:block;padding:0}.a-qr{border:0;box-shadow:none;justify-items:center}.a-qr img{width:240px;height:240px}}
+
+/* Catalog administration: responsive manager workspace */
+.catalog-admin{display:grid;gap:1rem}
+.catalog-manager-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.catalog-manager-card{overflow:hidden;display:flex;flex-direction:column}
+.catalog-manager-card>div:last-child{padding:1rem;display:grid;gap:.4rem}
+.catalog-manager-card h3,.catalog-manager-card p{margin:0}
+.catalog-manager-card small{color:#59705d}
+.catalog-manager-photo{height:160px;background:#e8ebdf;position:relative}
+.catalog-manager-photo img,.catalog-picker-preview img{width:100%;height:100%;object-fit:cover}
+.catalog-editor{display:grid;gap:1.2rem}
+.catalog-admin-rule{border:1px solid #d6dfd2;border-radius:12px;padding:1rem;display:grid;gap:.7rem;background:#fbfcf8}
+.catalog-photo-picker{display:grid;grid-template-columns:140px minmax(0,1fr);gap:1rem;border:1px solid #d6dfd2;padding:1rem;border-radius:12px}
+.catalog-picker-preview{background:#e8ebdf;border-radius:8px;overflow:hidden;min-height:120px;display:flex;align-items:center;justify-content:center;color:#55705a}
+.catalog-picker-controls{display:grid;gap:.75rem;min-width:0}
+.catalog-upload{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.catalog-upload input{flex:1;min-width:0}
+.catalog-days{display:flex;flex-wrap:wrap;gap:.8rem;border:0;padding:.2rem 0}.catalog-days legend{font-weight:700}
+@media(max-width:640px){.catalog-photo-picker{grid-template-columns:1fr}.catalog-picker-preview{height:150px}.catalog-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.catalog-manager-photo{height:120px}.catalog-manager-card>div:last-child{padding:.65rem}.catalog-manager-card h3{font-size:.95rem}.catalog-admin-rule{padding:.75rem}}
+@media(max-width:360px){.catalog-manager-grid{grid-template-columns:1fr}}

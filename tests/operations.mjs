@@ -24,7 +24,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script,compatibil
 try{
  const db=await mf.getD1Database('DB');for(const sql of statements)await db.prepare(sql).run();
  await db.prepare('CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE)').run();
- for(let i=1;i<=11;i++)await db.prepare('INSERT INTO d1_migrations VALUES (?,?)').bind(i,'fixture-'+i).run();
+ for(let i=1;i<=12;i++)await db.prepare('INSERT INTO d1_migrations VALUES (?,?)').bind(i,'fixture-'+i).run();
  await db.prepare("UPDATE menu_items SET description=? WHERE id='steak'").bind("Test 'quote' and \0 character").run();
  const bucket=await mf.getR2Bucket('BACKUPS');
  async function call(path,status=200){const r=await mf.dispatchFetch('https://test.example/'+path);assert.equal(r.status,status,await r.text())}
@@ -35,7 +35,7 @@ try{
  const restore=execFileSync('python',['-c',`import sys,sqlite3
 d=sqlite3.connect(':memory:');d.executescript(sys.stdin.read())
 assert d.execute('select count(*) from menu_items').fetchone()[0]==48
-assert d.execute('select count(*) from d1_migrations').fetchone()[0]==11
+assert d.execute('select count(*) from d1_migrations').fetchone()[0]==12
 assert d.execute("select description from menu_items where id='steak'").fetchone()[0]=="Test 'quote' and "+chr(0)+" character"
 assert d.execute('pragma integrity_check').fetchone()[0]=='ok'
 assert not d.execute('pragma foreign_key_check').fetchall()

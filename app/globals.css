@@ -17,3 +17,24 @@
 
 /* Menu cards without a dish photograph use a decorative category treatment. */
 .menu-photo-placeholder{height:100%;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(ellipse at center,#f7f3e8,#e4e9df);color:#57715d}.menu-photo-placeholder small{font-size:11px;letter-spacing:.07em;color:#58705c;text-transform:uppercase;font-weight:600}.menu-photo-placeholder.compact{width:50px;height:50px;flex:none;border-radius:8px}
+
+/* Phase 03 shared catalog controls. Keep choice controls usable on touch. */
+.catalog-config{display:flex;flex-direction:column;gap:.6rem;margin-top:.55rem}
+.catalog-options,.catalog-allergens{font-size:.82rem;border-top:1px solid #dce1d6;padding-top:.5rem;color:#405341}
+.catalog-options summary,.catalog-allergens summary{cursor:pointer;font-weight:700;line-height:1.5}
+.catalog-option-group{border:0;margin:.7rem 0;padding:0;min-width:0}
+.catalog-option-group legend{font-weight:700;margin-bottom:.35rem}
+.catalog-option-group select{display:block;width:100%;border:1px solid #d1dbcd;border-radius:8px;background:white;color:#203e2b;padding:.5rem}
+.catalog-option-check{display:flex;gap:.55rem;align-items:flex-start;margin:.4rem 0}
+.catalog-option-check input{width:18px;height:18px;flex:0 0 18px;accent-color:#274b35}
+.catalog-option-group small{display:block;color:#637164;font-size:.75rem}
+.catalog-allergens p{font-size:.82rem;margin:.45rem 0;line-height:1.4}
+.catalog-price{display:flex;justify-content:space-between;align-items:center}
+.catalog-price button:disabled{opacity:.5;cursor:not-allowed}
+.catalog-unavailable{color:#944825;font-weight:700}
+.catalog-photo-wrap{position:relative;display:block;width:100%;height:100%}
+.catalog-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.catalog-photo-credit{position:absolute;bottom:.45rem;left:.45rem;top:auto;right:auto;color:#fff;background:#26362bdb;font-size:.62rem;padding:.25rem .45rem;border-radius:5px;line-height:1.2;letter-spacing:0;font-weight:500;max-width:calc(100% - 1rem)}
+.hero-visual,.story-image,.reserve-photo,.membership-img{position:relative}
+.home-contact-links{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.home-contact-links a{color:inherit;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}

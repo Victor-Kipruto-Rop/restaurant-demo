@@ -1,6 +1,6 @@
 # Ember & Table — Full implementation roadmap
 
-**Revision:** 1.4 (27 December 2026)
+**Revision:** 1.5 (28 December 2026)
 **Scope:** Kenya-first, premium, multi-restaurant digital dining and restaurant operations platform.  
 **Canonical tracker:** [PHASE_STATUS.md](PHASE_STATUS.md)  
 **Baseline:** feature/restaurant-platform, commit 3a96c977fc297e8ae8b64a20af5a823664fabcc2.
@@ -12,6 +12,8 @@ Revision 1.2: authentication implementation is authorized to continue while Phas
 Revision 1.3: on 24 December 2026 the owner explicitly selected built-in Cloudflare D1 Time Travel as the interim staging recovery mechanism and deferred independent encrypted R2 database exports. The staging backup gate is now a verified current Time Travel recovery window and an isolated restore drill; the independent export, owner-controlled recovery key and tested off-account recovery remain deferred requirements before production authorization. No paid service or wider credential scope is authorized. Other Phase 01 acceptance gates are unchanged.
 
 Revision 1.4: on 27 December 2026 the owner directed Phase 02 to proceed despite the outstanding Phase 01 gates. Phase 01 retains BLOCKED; Phase 02 implementation may proceed, but neither Phase 02 acceptance nor Phase 03 may advance until all mandatory gates, including the remaining Phase 01 verification, pass. No production changes, wider credentials, paid services, or unverified provider acceptance are authorized. Phase 02 uses physically separated tenant D1 partitions with a verified singleton tenant identity and an origin-bound registry; existing Ember & Table records remain in their original partition.
+
+Revision 1.5: on 28 December 2026 the owner directed Phase 03 to proceed after being informed that Phase 01/02 gates remain blocked and asked to approve an implementation-only exception. Phase 03 implementation may begin on the feature branch and isolated development fixtures. Phase 01/02 remain BLOCKED, all earlier mandatory acceptance tests remain required, and Phase 03 cannot be marked PASSED or unlock Phase 04 until those gates and its own acceptance pass. No production, paid services, broader credentials or live mutations are authorized by this revision.
 
 ## 1. Objective and boundaries
 
@@ -31,12 +33,12 @@ The existing application is an implementation baseline, **not a production relea
 
 ## 3. Non-negotiable execution protocol
 
-1. Work on the **first non-PASSED phase** in PHASE_STATUS.md, except the explicit Phase 02 implementation-only revision 1.4 above. No skipped phase, silent regrouping, speculative later-phase implementation or parallel unrelated phases. A phase may contain multiple coherent subtasks/commits.
+1. Work on the **first non-PASSED phase** in PHASE_STATUS.md, except the explicit implementation-only revisions 1.4 and 1.5 above. No skipped phase, silent regrouping, speculative later-phase implementation or parallel unrelated phases. A phase may contain multiple coherent subtasks/commits.
 2. At the start of a phase, read the plan, tracker and repository, assess existing code and gaps, document its checklist and acceptance tests. Preserve prior functionality; treat previously written code as reusable baseline, not automatic phase completion.
 3. Implement every requirement for the current phase end to end: UI, API, persistence, relationships, authorization, validation, audit/logging, failures, recovery, documentation and tests as applicable. No fake buttons, hard-coded success, simulated provider results disguised as live, or unlabelled mockups. A local mock is valid only for tests clearly described as simulated.
 4. Run typecheck, the complete regression suite, production build, new phase-specific positive/negative tests, and relevant browser tests. For deployment/provider requirements, verify actual staging results, not only an HTTP mock. Explicitly document any unsupported, failed or unexecuted check.
 5. Record evidence and completion per acceptance gate in PHASE_STATUS.md: commit and migration IDs, commands/results, screenshots where relevant, staging environment and date, redacted provider/observability evidence, manual sign-off and remaining issues. Commit the work and evidence to the feature branch. Keep secrets and private customer/merchant information out of evidence.
-6. Statuses: NOT STARTED, IN PROGRESS, BLOCKED, READY FOR VERIFICATION, PASSED. Only PASSED unlocks the next phase, apart from the owner-approved implementation-only exception in revision 1.4. Outstanding gates remain mandatory for acceptance. Failed tests or missing credentials, approvals, browser access, or critical operational evidence are blockers; do not waive them. Work on other items within the same phase while awaiting access, then report exact missing dependency. Do not bypass sign-in, security or account boundaries.
+6. Statuses: NOT STARTED, IN PROGRESS, BLOCKED, READY FOR VERIFICATION, PASSED. Only PASSED unlocks the next phase, apart from the owner-approved implementation-only exceptions in revisions 1.4 and 1.5. Outstanding gates remain mandatory for acceptance. Failed tests or missing credentials, approvals, browser access, or critical operational evidence are blockers; do not waive them. Work on other items within the same phase while awaiting access, then report exact missing dependency. Do not bypass sign-in, security or account boundaries.
 7. Each phase closes only after every checklist item and acceptance gate passes with evidence, with no unresolved critical/high-severity defects. If a defect invalidates a prior gate, reopen that phase and freeze later work until repaired. Ask before actions involving real payments, production migration, live customer communication, paid services or irreversible changes.
 8. A material expansion or changed requirement needs an explicit revision to this roadmap, documented user approval, revised acceptance criteria and tracker. Ordinary small fixes needed for the active phase are allowed. Estimate effort per phase after inspection; do not promise dates without dependencies.
 

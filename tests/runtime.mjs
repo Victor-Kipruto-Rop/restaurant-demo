@@ -66,11 +66,12 @@ try{
  // New items are genuinely orderable at server-owned prices and editable by managers.
  const expanded={...payload,promo:'',request_key:randomUUID(),access_token:randomUUID(),items:[{id:'nyamachoma',quantity:2,price:1},{id:'mango-juice',quantity:3,price:1}]};
  const newOrder=(await api('orders',expanded,201,customer)).d;assert.equal(newOrder.total,3750);
- const dish=catalog.items.find(i=>i.id==='nyamachoma');
- await api('admin/items',{...dish,available:false,image:''},200,owner);
+ const dish=(await api('admin/catalog',undefined,200,owner)).d.items.find(i=>i.id==='nyamachoma');
+ await api('admin/items',{...dish,expected_revision:dish.catalog_revision,available:false,image:''},200,owner);
  assert.ok(!(await api('catalog')).d.items.some(i=>i.id==='nyamachoma'));
  await api('orders',{...expanded,request_key:randomUUID()},409,customer);
- await api('admin/items',{...dish,available:true,image:''},200,owner);
+ const current=(await api('admin/catalog',undefined,200,owner)).d.items.find(i=>i.id==='nyamachoma');
+ await api('admin/items',{...current,expected_revision:current.catalog_revision,available:true,image: dish.image},200,owner);
  const dashboard=(await api('admin/dashboard',undefined,200,owner)).d;assert.ok(dashboard.audit.length>=5);assert.ok(dashboard.series.length);
  console.log('PASS',count,'API checks: authentication, privacy, staff access, pricing, payment disabled, tracking, table allocation, loyalty debit/release, revocation and audit.');
 }finally{await mf.dispose()}

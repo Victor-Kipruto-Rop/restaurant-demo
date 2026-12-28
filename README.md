@@ -4,7 +4,7 @@ A premium fictional restaurant platform for Kenya. All customer, table and venue
 
 ## Implementation roadmap
 
-The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only a passed phase unlocks the next phase. See the [current Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) for the latest verified results and remaining mandatory gates.
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only full acceptance unlocks the next phase; the owner has authorized Phase 03 implementation while Phase 01/02 mandatory acceptance stays blocked. See the [Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) and [Phase 03 implementation evidence](docs/PHASE_03_ACCEPTANCE.md).
 
 ## Screen demos
 
@@ -31,6 +31,23 @@ Email and Google are shown disabled when provider credentials are absent. Tempor
 
 The control plane checks the public identity and readiness endpoints through exact service bindings; it does not access restaurant business databases. See the [staging acceptance record](docs/PHASE_02_TENANCY.md#staging-closeout--27-december-2026).
 
+### Phase 03 local verification screenshots
+
+Captured on 28 December 2026 from the locally built application running against isolated Miniflare D1/R2 fixtures in Chromium. These are real browser captures, not live staging evidence. All data and images are fictional/illustrative.
+
+#### Desktop and mobile homepage
+![Phase 03 local desktop homepage](docs/screens/phase03-local-home-desktop-readme.jpg)
+
+![Phase 03 local mobile homepage](docs/screens/phase03-local-home-mobile-readme.jpg)
+
+#### Mobile configurable order cart
+![Two different serving sizes of the same dish at server-owned prices](docs/screens/phase03-local-configured-cart-mobile-readme.jpg)
+
+#### Manager catalog and photo editing
+![Manager catalog with individual illustrative dish photos](docs/screens/phase03-local-manager-catalog-desktop-readme.jpg)
+
+![Manager editor with a locally uploaded illustrative photo and metadata fields](docs/screens/phase03-local-manager-editor-desktop-readme.jpg)
+
 ### Illustrative screen previews
 
 These **illustrative screen previews** use the application's cream-and-green visual theme and fictional sample data. They are UI illustrations, not captured browser screenshots or evidence of a live deployment.
@@ -52,7 +69,7 @@ These **illustrative screen previews** use the application's cream-and-green vis
 
 ## Expanded digital menu
 
-48 menu items across breakfast, starters, Kenyan favourites, mains, fresh & light, sides, desserts and drinks. The catalog is shared by QR dine-in and takeaway/delivery ordering, with searchable categories, dietary information, KES prices and manager-controlled availability. Existing dishes retain their original photographs; new dishes have a category treatment until dish-specific photos are supplied. Migration 0008 inserts sample items without overwriting existing managed records.
+48 menu items across breakfast, starters, Kenyan favourites, mains, fresh & light, sides, desserts and drinks. The catalog is shared by QR dine-in and takeaway/delivery ordering, with searchable categories, dietary information, KES prices and manager-controlled availability. Phase 03 adds distinct illustrative photos for all 48 sample dishes, English/Kiswahili descriptions, configurable variants, portions, add-ons and combos, branch pricing, Nairobi-time availability, private R2 catalog media and server-side price/snapshot validation. Migration 0012 is additive; existing edited recipes, custom photos, prices and historical order lines are preserved. See the [media and content provenance](docs/PHASE_03_MEDIA.md). All imagery remains illustrative unless confirmed as a real restaurant-owned photo.
 
 ## Working flow
 1. A manager sets up branches, dining tables and menu items. Each table receives its own random QR token. The manager/supervisor downloads or prints its QR code from **Tables & QR**. Public catalog requests never reveal the tokens.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const origin=process.env.TEST_ORIGIN||'http://127.0.0.1:8787';
 if(!/^http:\/\/127\.0\.0\.1:\d+$|^https:\/\/restaurant-platform-staging\.[a-z0-9-]+\.workers\.dev$/.test(origin))throw Error('Restricted to staging/local');
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.LOCAL_CHROMIUM_EXECUTABLE?{executablePath:process.env.LOCAL_CHROMIUM_EXECUTABLE,args:["--disable-dev-shm-usage","--no-sandbox"]}:{})});
 try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const c=await browser.newContext({viewport});

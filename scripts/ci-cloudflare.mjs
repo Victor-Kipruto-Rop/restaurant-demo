@@ -50,6 +50,7 @@ async function main(){
   run('npm',['run','test:smoke'],{TEST_ORIGIN:env.STAGING_ORIGIN});
   run(process.execPath,['tests/browser-smoke.mjs'],{TEST_ORIGIN:env.STAGING_ORIGIN});
   run(process.execPath,['tests/browser-phase02.mjs'],{TEST_ORIGIN:env.STAGING_ORIGIN});
+  run(process.execPath,['tests/browser-phase03.mjs'],{TEST_ORIGIN:env.STAGING_ORIGIN});
  }else throw Error('Expected verify or deploy');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
