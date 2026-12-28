@@ -4,7 +4,7 @@ A premium fictional restaurant platform for Kenya. All customer, table and venue
 
 ## Implementation roadmap
 
-The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only full acceptance unlocks the next phase; the owner has authorized Phase 03 implementation while Phase 01/02 mandatory acceptance stays blocked. See the [Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) and [Phase 03 implementation evidence](docs/PHASE_03_ACCEPTANCE.md). Phase 03 passed local implementation checks and migration 0012 is recorded in all three staging databases; the new Worker release and 43 deferred photo references await deployment. The previous staged release remains healthy with its original photo placeholders.
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only full acceptance unlocks the next phase; the owner has authorized Phase 03 implementation while Phase 01/02 mandatory acceptance stays blocked. See the [Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) and [Phase 03 implementation evidence](docs/PHASE_03_ACCEPTANCE.md). Phase 03 passed local implementation checks and deployed the verified application release to all three staging Workers. All three migration ledgers contain 0012 and all 48 dish photo references and translations are active. 150 live HTTP checks passed. Independent authenticated acceptance, automated live-browser execution and earlier mandatory external gates remain open; Phase 04 is not authorized.
 
 ## Screen demos
 
@@ -30,6 +30,16 @@ Email and Google are shown disabled when provider credentials are absent. Tempor
 ![Actual authenticated control plane with both restaurant readiness checks marked ready](docs/screens/staging-platform-control.jpg)
 
 The control plane checks the public identity and readiness endpoints through exact service bindings; it does not access restaurant business databases. See the [staging acceptance record](docs/PHASE_02_TENANCY.md#staging-closeout--27-december-2026).
+
+### Phase 03 live staging screenshots
+
+Captured on 28 December 2026 after confirming the exact deployed release and activating all 43 new illustrative dish photos. These are actual 1348 × 926 browser screenshots of the staging release, separate from the local mobile/manager evidence below.
+
+#### Ember & Table live homepage
+![Phase 03 live Ember & Table homepage](docs/screens/phase03-live-ember-home.jpg)
+
+#### Harvest Table live catalog
+![Phase 03 live Harvest Table catalog with distinct illustrative photos](docs/screens/phase03-live-harvest-menu.jpg)
 
 ### Phase 03 local verification screenshots
 
