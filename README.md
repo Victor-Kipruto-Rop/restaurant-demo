@@ -4,7 +4,7 @@ A premium fictional restaurant platform for Kenya. All customer, table and venue
 
 ## Implementation roadmap
 
-The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only full acceptance unlocks the next phase; the owner has authorized Phase 03 implementation while Phase 01/02 mandatory acceptance stays blocked. See the [Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) and [Phase 03 implementation evidence](docs/PHASE_03_ACCEPTANCE.md).
+The [full phased implementation plan](docs/IMPLEMENTATION_PLAN.md) is the canonical roadmap. Track completion, blockers and acceptance evidence in [PHASE_STATUS.md](docs/PHASE_STATUS.md). Only full acceptance unlocks the next phase; the owner has authorized Phase 03 implementation while Phase 01/02 mandatory acceptance stays blocked. See the [Phase 02 acceptance checkpoint](docs/PHASE_02_ACCEPTANCE.md) and [Phase 03 implementation evidence](docs/PHASE_03_ACCEPTANCE.md). Phase 03 passed local implementation checks and migration 0012 is recorded in all three staging databases; the new Worker release and 43 deferred photo references await deployment. The previous staged release remains healthy with its original photo placeholders.
 
 ## Screen demos
 
