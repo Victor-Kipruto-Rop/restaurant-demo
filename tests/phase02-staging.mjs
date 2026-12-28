@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertProtectedPageHeaders} from './protected-page-headers.mjs';
 const sha=process.env.RELEASE_SHA;
 if(!/^[a-f0-9]{40}$/.test(sha||''))throw Error('Exact deployed release SHA required');
 const primary='https://restaurant-platform-staging.kiprutovictor39.workers.dev',harvest='https://restaurant-harvest-staging.kiprutovictor39.workers.dev',control='https://restaurant-control-staging.kiprutovictor39.workers.dev';
@@ -13,5 +14,9 @@ const [a,b,st]=await Promise.all([call(primary,'/api/catalog'),call(harvest,'/ap
 assert.equal(st.id,'harvest-table');assert.equal(a.items.find(x=>x.id==='steak').price,1450);assert.equal(b.items.find(x=>x.id==='steak').price,2100);assert.ok(a.tables.some(t=>b.tables.some(u=>u.id===t.id&&u.label===t.label)));assert.ok(!a.tables.some(t=>'qr_token' in t)&&!b.tables.some(t=>'qr_token' in t));
 for(const data of [a,b]){assert.equal(data.payments_enabled,false);assert.equal(data.card_enabled,false);assert.equal(data.items.length,48)}
 await Promise.all([call(primary,'/api/platform/overview',404),call(harvest,'/api/platform/overview',404),call(control,'/api/catalog',404),call(control,'/api/admin/dashboard',404),call(control,'/api/platform/overview',401),call(control,'/api/auth/start',403,{kind:'customer',mode:'register',identifier:'not-sent@example.invalid',password:'non-secret-rejected-test'}),call(control,'/api/auth/google',403,{kind:'staff'}),call(control,'/api/auth/config')]);
-for(const [origin,path] of [[primary,'/recovery/'],[harvest,'/auth/'],[harvest,'/recovery/operators/'],[control,'/platform/'],[control,'/auth/']]){const r=await call(origin,path);assert.match(r.headers.get('content-type')||'',/text\/html/)}
+for(const [origin,path] of [[primary,'/auth/'],[primary,'/admin/'],[primary,'/recovery/'],[harvest,'/auth/'],[harvest,'/admin/'],[harvest,'/recovery/'],[harvest,'/recovery/operators/'],[control,'/platform/'],[control,'/auth/']]){
+ const r=await call(origin,path);
+ assertProtectedPageHeaders(r,path);
+}
+console.log('PASS: security headers verified on nine protected staging page responses.');
 console.log(`PASS: ${checks} live staging HTTP checks across three exact Worker origins; all have expected release, readiness, distinct tenant IDs, overlapping catalog/table keys with different prices, denied cross-origin requests, control-plane route isolation, disabled payments/SMS, and static routes. No accounts, messages or payment actions.`);

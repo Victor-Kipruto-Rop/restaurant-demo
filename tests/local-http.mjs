@@ -3,6 +3,7 @@ import {build} from 'esbuild';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {assertProtectedPageHeaders} from './protected-page-headers.mjs';
 
 // Exercise the built site and Worker through real localhost HTTP with native
 // Miniflare asset routing and fresh, isolated D1/R2; never a remote binding.
@@ -44,7 +45,11 @@ print(json.dumps(result))`],{encoding:'utf8'}));
  const env={...process.env,TEST_ORIGIN:origin,RELEASE_SHA:''};
  execFileSync(process.execPath,['tests/smoke.mjs'],{env,stdio:'inherit'});
  // Include client-side bundles, not just HTML and a single raster image.
- const authPage=await fetch(origin+'/auth/');assert.equal(authPage.status,200);assert.equal(authPage.headers.get('x-frame-options'),'DENY');assert.equal(authPage.headers.get('referrer-policy'),'no-referrer');
+ for(const path of ['/auth','/auth/','/admin','/admin/','/recovery','/recovery/','/recovery/operators','/recovery/operators/','/platform','/platform/']){
+  const response=await fetch(origin+path);
+  assertProtectedPageHeaders(response,path);
+ }
+ console.log('PASS: protected-page security headers on 10 canonical and slash-form routes.');
  const page=await (await fetch(origin+'/')).text();
  const js=[...new Set([...page.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map(m=>m[1]))];
  assert.ok(js.length>0,'Missing static client scripts');
