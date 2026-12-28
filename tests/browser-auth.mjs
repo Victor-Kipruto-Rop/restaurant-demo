@@ -27,7 +27,7 @@ export async function verifyAuthBrowser(origin,verification){
    await page.getByRole('button',{name:'Email address',exact:true}).click();
    await page.getByLabel('Full name').fill('Browser Fixture');
    await page.getByLabel('Email address',{exact:true}).fill(email);
-   await page.getByLabel('Password',{exact:true}).fill(password);
+   await page.getByPlaceholder('Create a strong password',{exact:true}).fill(password);
    await page.getByLabel('Confirm password',{exact:true}).fill('not-the-same-password');
    await page.getByRole('button',{name:'Create account',exact:true}).click();
    await page.getByRole('alert').getByText('Passwords do not match.').waitFor();

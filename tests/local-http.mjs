@@ -58,6 +58,6 @@ print(json.dumps(result))`],{encoding:'utf8'}));
   const r=await fetch(origin+src);assert.equal(r.status,200,src);
   assert.match(r.headers.get('content-type')||'',/javascript/);
  }
- if(browser){execFileSync(process.execPath,['tests/browser-smoke.mjs'],{env,stdio:'inherit'});const {verifyAuthBrowser}=await import('./browser-auth.mjs');await verifyAuthBrowser(origin,verification)}
+ if(browser){execFileSync(process.execPath,['tests/browser-smoke.mjs'],{env,stdio:'inherit'});const {verifyAuthBrowser}=await import('./browser-auth.mjs');await verifyAuthBrowser(origin,verification);const {verifyPhase02Browser}=await import('./browser-phase02.mjs');await verifyPhase02Browser(origin)}
  console.log('PASS: native local asset routing and actual HTTP smoke on fresh isolated D1/R2; '+js.length+' client bundles served. '+(browser?'Desktop/mobile browser passed.':'Browser not run.'));
 }finally{await mf.dispose()}

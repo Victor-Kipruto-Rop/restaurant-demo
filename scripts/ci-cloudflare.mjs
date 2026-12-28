@@ -35,7 +35,7 @@ async function main(){
   for(const task of ['typecheck','test:platform','test:phase01','build:platform'])run('npm',['run',task]);
   run(process.execPath,['tests/assets.mjs']);
   // Browser installation is required; failure stops the build. No provider calls.
-  run('npm',['install','--no-save','--package-lock=false','playwright']);
+  run('npm',['install','--no-save','--package-lock=false','playwright@1.62.0']);
   run('npx',['playwright','install','chromium']);
   // Fresh native Miniflare HTTP server uses the exact local asset configuration.
   // Avoid Wrangler's host-network discovery and never contact remote bindings in preflight.
@@ -49,6 +49,7 @@ async function main(){
   await retryReady(env.STAGING_ORIGIN,90000,head);
   run('npm',['run','test:smoke'],{TEST_ORIGIN:env.STAGING_ORIGIN});
   run(process.execPath,['tests/browser-smoke.mjs'],{TEST_ORIGIN:env.STAGING_ORIGIN});
+  run(process.execPath,['tests/browser-phase02.mjs'],{TEST_ORIGIN:env.STAGING_ORIGIN});
  }else throw Error('Expected verify or deploy');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();

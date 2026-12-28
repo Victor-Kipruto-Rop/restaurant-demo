@@ -1,5 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
-export interface InfrastructureEnv {
+import {validMFAKeyConfiguration,type MFAKeyBindings} from './mfa-keys';
+export interface InfrastructureEnv extends MFAKeyBindings {
  DB:D1Database;MEDIA?:R2Bucket;APP_ENV?:string;RELEASE_SHA?:string;PUBLIC_ORIGIN?:string;TENANT_EXPECTED_ID?:string;APP_PLANE?:string;
  SESSION_SECRET?:string;ADMIN_PASSWORD?:string;MANAGER_BOOTSTRAP_EMAIL?:string;
  PAYMENTS_ENABLED?:string;CARD_PAYMENTS_ENABLED?:string;RECEIPT_DELIVERY_ENABLED?:string;
@@ -15,12 +16,12 @@ export async function infrastructureHealth(env:InfrastructureEnv,ready:boolean){
    check(async()=>{if(env.APP_PLANE==='platform')return;if(!env.MEDIA)throw Error('missing storage');await env.MEDIA.head('__infra/readiness')})
  ]);
  // Do not expose secret material, database IDs, error text, customer data, or bucket names.
- const configuration=environment==='staging'?(
+ const configuration=validMFAKeyConfiguration(env)&&(environment==='staging'?(
    (env.TENANT_EXPECTED_ID&&env.TENANT_EXPECTED_ID!=='ember-table'?/^https:\/\/[^/]+$/.test(env.PUBLIC_ORIGIN||''):/^https:\/\/restaurant-platform-staging\.[a-z0-9-]+\.workers\.dev$/.test(env.PUBLIC_ORIGIN||''))&&
    (env.SESSION_SECRET||'').length>=32&&(env.ADMIN_PASSWORD||'').length>=16&&
    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.MANAGER_BOOTSTRAP_EMAIL||'')&&release!=='local'&&
    env.PAYMENTS_ENABLED==='false'&&env.CARD_PAYMENTS_ENABLED==='false'&&env.RECEIPT_DELIVERY_ENABLED==='false'
- ):'development'===environment||'test'===environment;
+ ):'development'===environment||'test'===environment);
  const ok=database==='ok'&&media==='ok'&&configuration;
  return json({ok,environment,release,checks:{database,media,configuration:configuration?'ok':'unavailable'}},ok?200:503)
 }
