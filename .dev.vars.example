@@ -1,0 +1,31 @@
+ADMIN_PASSWORD=replace-with-strong-unique-password
+SESSION_SECRET=replace-with-at-least-32-random-characters
+PAYHERO_TOKEN=
+PAYSTACK_SECRET=
+RESEND_API_KEY=
+AUTH_EMAIL_TEST_RECIPIENT=
+# Verified staging senders require an explicit comma-separated recipient allowlist.
+# Choose this OR the single-recipient setting above, never both. Do not commit real contacts.
+# AUTH_EMAIL_TEST_RECIPIENTS=
+AUTH_EMAIL_FROM=
+RECEIPT_FROM_EMAIL=
+AT_API_KEY=
+AT_USERNAME=
+AT_SENDER=
+AT_SANDBOX=true
+WA_ACCESS_TOKEN=
+WA_PHONE_ID=
+WA_TEMPLATE=
+WA_TEMPLATE_LANGUAGE=en
+WA_GRAPH_VERSION=
+MANAGER_BOOTSTRAP_EMAIL=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# WebAuthn is available only on an explicitly configured canonical HTTPS origin.
+AUTH_PASSKEY_ENABLED=false
+# Optional versioned MFA encryption; use 64 hexadecimal characters from a CSPRNG
+# per key, never commit the secret; retain the previous key during migration.
+# AUTH_KEY_ID=
+# AUTH_KEY_CURRENT=
+# AUTH_PREVIOUS_KEY_ID=
+# AUTH_PREVIOUS_KEY=

@@ -1,0 +1,3 @@
+ALTER TABLE reservations ADD COLUMN table_id TEXT REFERENCES dining_tables(id);
+CREATE INDEX reservations_table_slot ON reservations(table_id,date,time,status);
+INSERT OR IGNORE INTO dining_tables(id,branch_id,label,seats) VALUES ('eldoret-t3','eldoret','Table 3',4),('eldoret-t4','eldoret','Table 4',4),('eldoret-t5','eldoret','Table 5',6),('eldoret-t6','eldoret','Table 6',8),('eldoret-t7','eldoret','Table 7',8),('kapsabet-t2','kapsabet','Table 2',4),('kapsabet-t3','kapsabet','Table 3',4),('kapsabet-t4','kapsabet','Table 4',4),('kapsabet-t5','kapsabet','Table 5',6),('kapsabet-t6','kapsabet','Table 6',8);

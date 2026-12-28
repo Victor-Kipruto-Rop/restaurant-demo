@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "restaurant-platform-staging",
+  "compatibility_date": "2026-12-22",
+  "main": ".wrangler/guarded-staging-entry-do-not-create.ts",
+  "workers_dev": false,
+  "preview_urls": false
+}
